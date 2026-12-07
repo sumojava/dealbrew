@@ -137,7 +137,7 @@ After the last deal, show a summary table (deal, result, portal reference). Remi
   - "Register Metered Opportunity". **Coming Soon; unavailable.**
   - "Browse all your Deals" (`/#/deals/`).
 - Services form buttons: Cancel, Save as Draft, Submit Deal. Cancel returns to `/#/deals` and saves nothing.
-- No public API for creating deal registrations is known. Use the form.
+- Unifyr advertises a partner REST API, CRM connectors, and an MCP server, but none is confirmed as enabled for this program and no public API reference was found (see API.md). Use the form.
 
 ## Services form
 
@@ -428,7 +428,7 @@ Then set the Playwright MCP server's command to that `playwright-mcp` path inste
 - Services form: captured from a partner view and verified with a fill-then-Cancel test (nothing saved). Not captured: the full Country list and the seats range.
 - Licenses deals: not supported (form not captured). Metered: Coming Soon in the portal.
 - Slack ingest: planned, not built.
-- Deal-registration API: none known; the form is the supported path.
+- Deal-registration API: advertised by Unifyr but unverified for this program (see API.md in the source repo); use the form.
 
 ## Optional helper scripts
 

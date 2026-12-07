@@ -58,11 +58,52 @@ Observed in a partner view of the portal on 2026-12-04. These are browser pages,
 
 The Services form has Cancel, Save as Draft, and Submit Deal buttons. Submit Deal sends the deal to GitHub's live deal-registration queue, and "Updates & Notes" syncs to GitHub's CRM.
 
-### Deal creation API: Unknown
+### Unifyr APIs and integrations
 
-No public Unifyr API for creating deal registrations has been found, and the request the form sends on Submit has not been observed. No endpoint, payload, or auth scheme is documented here, because none has been confirmed.
+Checked against Unifyr's public pages on 2026-12-07. Statements in quotes are Unifyr's own marketing claims, not tested here.
 
-Until one is confirmed, register deals through the portal UI (the Playwright skill in `SKILL.md`). If you need a system-to-system integration, ask your GitHub partner manager to request official API access, a bulk import option, or webhooks from Unifyr. Do not copy browser cookies or session tokens into scripts.
+#### What Unifyr advertises (Unifyr's claims)
+
+From [Unifyr integrations](https://www.unifyr.com/product/integrations), under "Integrations for partners":
+
+- **Partner REST API:** "Full programmatic access to your partner-facing portal. Automate deal submissions, sync data, and much more."
+- **Partner CRM connectors**, tagged for both vendors and partners:
+  - HubSpot CRM: "Deals, tickets, and contacts sync both ways"
+  - Salesforce Sales Cloud: "Accounts, contacts, opportunities, and deal-reg sync both ways"
+- **MCP:** partner MCP is listed as "Coming soon"; vendor MCP as "Available as a preview release".
+
+From [Unifyr Agent Connect](https://www.unifyr.com/product/model-context-protocol):
+
+- An MCP server for AI clients, with browser sign-in and no API key.
+- Read and write access are granted separately, and each write is confirmed in the client.
+- Partners can register a deal "in a sentence".
+- An administrator can enable it for the whole organization, or each user can add it.
+- It is "included on the Grow and Scale plans, which also carry API and webhook access".
+
+#### What has been verified
+
+Checked on 2026-12-07 without signing in:
+
+| Item | Observed |
+|------|----------|
+| MCP endpoint | `https://mcp.unifyr.ai/mcp`. An unauthenticated `POST` returns `401` with a `WWW-Authenticate` header pointing to `resource_metadata=https://mcp.unifyr.ai/.well-known/oauth-protected-resource`. |
+| Protected-resource metadata | Names the authorization server `https://login.unifyr.ai`. |
+| Authorization server | Its OAuth metadata includes a `registration_endpoint` (dynamic client registration). |
+
+Nobody has signed in to the MCP server, so its tools have not been listed or called.
+
+#### What is unknown
+
+- Whether a given partner program, including GitHub's, enables the partner REST API, the partner CRM connectors, or Agent Connect for its partners.
+- The MCP server's tool list, and whether it can create a Services deal registration for this portal.
+- A REST API reference. No public reference was found: the `docs` and `developer` subdomains of unifyr.com and unifyr.ai return a generic page (an invented subdomain returns the same page), and `/api/v1` on the portal hosts returns `503` without sign-in.
+- The request the Services form sends on Submit. It has not been observed.
+
+The only public API reference found is the legacy [Zift PRM REST API](https://ziftprmadmin.zendesk.com/hc/en-us/sections/360002079212-Rest-API). It covers the older Relayware-based Zift PRM product on `*.ziftprm.com` (session auth through `POST /api/v1/authenticate` for users in an API user group). Its documented entities are Organization, Location, Person, and price book entries; there is no deal entity. It also says "You cannot access the API docs from the Portal URL." It is not confirmed to apply to this portal and is likely a dead end.
+
+#### What to do
+
+If your partner program enables Unifyr's partner CRM connector, REST API, or Agent Connect, use those: they are the official paths. Ask your GitHub partner manager what is enabled for you. Until then, register deals through the portal UI (the Playwright skill in `SKILL.md`). Do not copy browser cookies or session tokens into scripts, and do not call undocumented endpoints.
 
 ## 3. Normalized deal record
 
@@ -95,5 +136,5 @@ All sources are converted to this shape before portal entry. It is this skill's 
 
 1. Pull deals from your CRM with the documented endpoints above, filtered by your agreed milestone.
 2. Normalize to the record shape above and keep a ledger keyed by `<source>:<source_id>` so each deal registers once.
-3. Submit through the portal UI until Unifyr provides a supported creation API.
+3. Submit through an official Unifyr path if your program enables one (see above); otherwise through the portal UI.
 4. Never automate around portal login, MFA, CAPTCHA, or access-denied responses.

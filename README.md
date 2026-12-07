@@ -107,7 +107,9 @@ A headless option is planned, where you paste a CRM link or write "deal reg this
 
 ## API reference
 
-To build your own integration, see [API.md](.github/skills/dealbrew/API.md). It separates documented CRM APIs from portal behavior that was only observed in the UI. No public Unifyr API for creating deal registrations is known.
+To build your own integration, see [API.md](.github/skills/dealbrew/API.md). It separates documented CRM APIs, what Unifyr advertises, what has been verified, and what is still unknown.
+
+Unifyr advertises a partner REST API, partner CRM connectors for HubSpot and Salesforce, and an MCP server (Agent Connect). If your partner program enables any of these for you, they are the official paths; ask your GitHub partner manager. dealbrew is a community bridge to the portal UI for partners who do not have them.
 
 ## Tests (helper scripts)
 
