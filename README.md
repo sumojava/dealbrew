@@ -1,6 +1,6 @@
 # dealbrew
 
-> **Disclosure:** dealbrew is not from GitHub or Unifyr, and neither company endorses or supports it. It is a personal project from sumojava, used to make the partner side of deal registration easier. If partners had an open MCP server or an official deal-registration integration, this tool would be redundant.
+> **Disclosure:** dealbrew is not from GitHub or Unifyr, and neither company endorses or supports it. It is a personal project from sumojava, used to make the partner side of deal registration easier. If partners had an open MCP server, or a CRM-to-CRM connection such as Crossbeam feeding the portal, this tool would be redundant.
 
 dealbrew is a GitHub Copilot skill for GitHub services partners. It reads your deals from a CSV export, HubSpot, or Salesforce, picks out the ones that belong to GitHub, and fills the Services deal registration form in the GitHub partner portal (Unifyr, `https://portal.github.partners/`) in a browser, using Playwright. It fills the form and stops; you click Save as Draft or Submit Deal yourself.
 
