@@ -9,7 +9,7 @@
       "FirstName": "Avery",
       "LastName": "Ashford",
       "Title": "VP Engineering",
-      "Email": "avery.ashford@sumojava-espresso.example",
+      "Email": "avery.ashford@sumojava-espresso.example.com",
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -20,8 +20,8 @@
       "AccountId": "@AccRef2",
       "FirstName": "Blair",
       "LastName": "Brightwater",
-      "Title": "CISO",
-      "Email": "blair.brightwater@gesha-ridge-roasters.example",
+      "Title": "Chief Information Security Officer",
+      "Email": "blair.brightwater@gesha-ridge-roasters.example.com",
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -33,7 +33,7 @@
       "FirstName": "Casey",
       "LastName": "Calloway",
       "Title": "Director of Platform Engineering",
-      "Email": "casey.calloway@yirgacheffe-lane-coffee.example",
+      "Email": "casey.calloway@yirgacheffe-lane-coffee.example.com",
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -45,7 +45,7 @@
       "FirstName": "Devon",
       "LastName": "Dunmore",
       "Title": "Head of DevOps",
-      "Email": "devon.dunmore@pink-bourbon-collective.example",
+      "Email": "devon.dunmore@pink-bourbon-collective.example.com",
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -56,8 +56,8 @@
       "AccountId": "@AccRef5",
       "FirstName": "Emery",
       "LastName": "Ellery",
-      "Title": "CTO",
-      "Email": "emery.ellery@sidamo-sunrise-beans.example",
+      "Title": "Chief Technology Officer",
+      "Email": "emery.ellery@sidamo-sunrise-beans.example.com",
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -69,7 +69,7 @@
       "FirstName": "Finley",
       "LastName": "Fairbanks",
       "Title": "Engineering Manager",
-      "Email": "finley.fairbanks@pacamara-pour-co.example",
+      "Email": "finley.fairbanks@pacamara-pour-co.example.com",
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -81,7 +81,7 @@
       "FirstName": "Harper",
       "LastName": "Greyson",
       "Title": "Director of IT",
-      "Email": "harper.greyson@huila-highlands-trading.example",
+      "Email": "harper.greyson@huila-highlands-trading.example.com",
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -93,7 +93,7 @@
       "FirstName": "Indigo",
       "LastName": "Hollis",
       "Title": "Principal Architect",
-      "Email": "indigo.hollis@sumojava-cortado-corner.example",
+      "Email": "indigo.hollis@sumojava-cortado-corner.example.com",
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -105,7 +105,7 @@
       "FirstName": "Jules",
       "LastName": "Ivers",
       "Title": "VP Technology",
-      "Email": "jules.ivers@typica-terrace-coffee.example",
+      "Email": "jules.ivers@typica-terrace-coffee.example.com",
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -117,7 +117,7 @@
       "FirstName": "Kendall",
       "LastName": "Jessup",
       "Title": "Head of Security",
-      "Email": "kendall.jessup@caturra-cove-roastery.example",
+      "Email": "kendall.jessup@caturra-cove-roastery.example.com",
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -129,7 +129,7 @@
       "FirstName": "Logan",
       "LastName": "Kittredge",
       "Title": "VP Engineering",
-      "Email": "logan.kittredge@nyeri-peaberry-supply.example",
+      "Email": "logan.kittredge@nyeri-peaberry-supply.example.com",
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -140,8 +140,8 @@
       "AccountId": "@AccRef12",
       "FirstName": "Morgan",
       "LastName": "Lockhart",
-      "Title": "CISO",
-      "Email": "morgan.lockhart@burr-grinder-guild.example",
+      "Title": "Chief Information Security Officer",
+      "Email": "morgan.lockhart@burr-grinder-guild.example.com",
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -153,7 +153,7 @@
       "FirstName": "Noel",
       "LastName": "Merriweather",
       "Title": "Director of Platform Engineering",
-      "Email": "noel.merriweather@gooseneck-kettle-labs.example",
+      "Email": "noel.merriweather@gooseneck-kettle-labs.example.com",
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -165,7 +165,7 @@
       "FirstName": "Oakley",
       "LastName": "Northcott",
       "Title": "Head of DevOps",
-      "Email": "oakley.northcott@cold-brew-cooperative.example",
+      "Email": "oakley.northcott@cold-brew-cooperative.example.com",
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -176,8 +176,8 @@
       "AccountId": "@AccRef15",
       "FirstName": "Parker",
       "LastName": "Oakhurst",
-      "Title": "CTO",
-      "Email": "parker.oakhurst@natural-process-partners.example",
+      "Title": "Chief Technology Officer",
+      "Email": "parker.oakhurst@natural-process-partners.example.com",
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -189,7 +189,7 @@
       "FirstName": "Quinn",
       "LastName": "Pemberton",
       "Title": "Engineering Manager",
-      "Email": "quinn.pemberton@anaerobic-ferment-co.example",
+      "Email": "quinn.pemberton@anaerobic-ferment-co.example.com",
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -201,7 +201,7 @@
       "FirstName": "Reese",
       "LastName": "Quimby",
       "Title": "Director of IT",
-      "Email": "reese.quimby@sumojava-cupping-lab.example",
+      "Email": "reese.quimby@sumojava-cupping-lab.example.com",
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -213,7 +213,7 @@
       "FirstName": "Sage",
       "LastName": "Rutherford",
       "Title": "Principal Architect",
-      "Email": "sage.rutherford@cascara-collective.example",
+      "Email": "sage.rutherford@cascara-collective.example.com",
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -225,7 +225,7 @@
       "FirstName": "Tatum",
       "LastName": "Stanwick",
       "Title": "VP Technology",
-      "Email": "tatum.stanwick@pour-over-parlor.example",
+      "Email": "tatum.stanwick@pour-over-parlor.example.com",
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -237,7 +237,7 @@
       "FirstName": "Winter",
       "LastName": "Thistlewood",
       "Title": "Head of Security",
-      "Email": "winter.thistlewood@honey-process-house.example",
+      "Email": "winter.thistlewood@honey-process-house.example.com",
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     }
   ]

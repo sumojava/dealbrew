@@ -7,7 +7,11 @@
       },
       "Name": "SumoJava Espresso",
       "Website": "https://sumojava-espresso.example",
+      "BillingStreet": "100 Example Street",
+      "BillingCity": "Tokyo",
       "BillingCountry": "Japan",
+      "Industry": "Food & Beverage",
+      "NumberOfEmployees": 45,
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -17,7 +21,11 @@
       },
       "Name": "Gesha Ridge Roasters",
       "Website": "https://gesha-ridge-roasters.example",
+      "BillingStreet": "110 Example Street",
+      "BillingCity": "Panama City",
       "BillingCountry": "Panama",
+      "Industry": "Retail",
+      "NumberOfEmployees": 120,
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -27,7 +35,11 @@
       },
       "Name": "Yirgacheffe Lane Coffee",
       "Website": "https://yirgacheffe-lane-coffee.example",
+      "BillingStreet": "120 Example Street",
+      "BillingCity": "Addis Ababa",
       "BillingCountry": "Ethiopia",
+      "Industry": "Manufacturing",
+      "NumberOfEmployees": 800,
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -37,7 +49,11 @@
       },
       "Name": "Pink Bourbon Collective",
       "Website": "https://pink-bourbon-collective.example",
+      "BillingStreet": "130 Example Street",
+      "BillingCity": "Bogota",
       "BillingCountry": "Colombia",
+      "Industry": "Hospitality",
+      "NumberOfEmployees": 2500,
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -47,7 +63,11 @@
       },
       "Name": "Sidamo Sunrise Beans",
       "Website": "https://sidamo-sunrise-beans.example",
+      "BillingStreet": "140 Example Street",
+      "BillingCity": "Addis Ababa",
       "BillingCountry": "Ethiopia",
+      "Industry": "Technology",
+      "NumberOfEmployees": 60,
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -57,7 +77,11 @@
       },
       "Name": "Pacamara Pour Co",
       "Website": "https://pacamara-pour-co.example",
+      "BillingStreet": "150 Example Street",
+      "BillingCity": "San Salvador",
       "BillingCountry": "El Salvador",
+      "Industry": "Consulting",
+      "NumberOfEmployees": 15000,
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -67,7 +91,11 @@
       },
       "Name": "Huila Highlands Trading",
       "Website": "https://huila-highlands-trading.example",
+      "BillingStreet": "160 Example Street",
+      "BillingCity": "Bogota",
       "BillingCountry": "Colombia",
+      "Industry": "Machinery",
+      "NumberOfEmployees": 300,
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -77,7 +105,11 @@
       },
       "Name": "SumoJava Cortado Corner",
       "Website": "https://sumojava-cortado-corner.example",
+      "BillingStreet": "170 Example Street",
+      "BillingCity": "Seattle",
       "BillingCountry": "United States",
+      "Industry": "Food & Beverage",
+      "NumberOfEmployees": 95,
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -87,7 +119,11 @@
       },
       "Name": "Typica Terrace Coffee",
       "Website": "https://typica-terrace-coffee.example",
+      "BillingStreet": "180 Example Street",
+      "BillingCity": "Lima",
       "BillingCountry": "Peru",
+      "Industry": "Retail",
+      "NumberOfEmployees": 4200,
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -97,7 +133,11 @@
       },
       "Name": "Caturra Cove Roastery",
       "Website": "https://caturra-cove-roastery.example",
+      "BillingStreet": "190 Example Street",
+      "BillingCity": "San Jose",
       "BillingCountry": "Costa Rica",
+      "Industry": "Food & Beverage",
+      "NumberOfEmployees": 700,
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -107,7 +147,11 @@
       },
       "Name": "Nyeri Peaberry Supply",
       "Website": "https://nyeri-peaberry-supply.example",
+      "BillingStreet": "200 Example Street",
+      "BillingCity": "Nairobi",
       "BillingCountry": "Kenya",
+      "Industry": "Food & Beverage",
+      "NumberOfEmployees": 45,
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -117,7 +161,11 @@
       },
       "Name": "Burr Grinder Guild",
       "Website": "https://burr-grinder-guild.example",
+      "BillingStreet": "210 Example Street",
+      "BillingCity": "Berlin",
       "BillingCountry": "Germany",
+      "Industry": "Retail",
+      "NumberOfEmployees": 120,
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -127,7 +175,11 @@
       },
       "Name": "Gooseneck Kettle Labs",
       "Website": "https://gooseneck-kettle-labs.example",
+      "BillingStreet": "220 Example Street",
+      "BillingCity": "Tokyo",
       "BillingCountry": "Japan",
+      "Industry": "Manufacturing",
+      "NumberOfEmployees": 800,
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -137,7 +189,11 @@
       },
       "Name": "Cold Brew Cooperative",
       "Website": "https://cold-brew-cooperative.example",
+      "BillingStreet": "230 Example Street",
+      "BillingCity": "Seattle",
       "BillingCountry": "United States",
+      "Industry": "Hospitality",
+      "NumberOfEmployees": 2500,
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -147,7 +203,11 @@
       },
       "Name": "Natural Process Partners",
       "Website": "https://natural-process-partners.example",
+      "BillingStreet": "240 Example Street",
+      "BillingCity": "Sao Paulo",
       "BillingCountry": "Brazil",
+      "Industry": "Technology",
+      "NumberOfEmployees": 60,
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -157,7 +217,11 @@
       },
       "Name": "Anaerobic Ferment Co",
       "Website": "https://anaerobic-ferment-co.example",
+      "BillingStreet": "250 Example Street",
+      "BillingCity": "Bogota",
       "BillingCountry": "Colombia",
+      "Industry": "Consulting",
+      "NumberOfEmployees": 15000,
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -167,7 +231,11 @@
       },
       "Name": "SumoJava Cupping Lab",
       "Website": "https://sumojava-cupping-lab.example",
+      "BillingStreet": "260 Example Street",
+      "BillingCity": "Seattle",
       "BillingCountry": "United States",
+      "Industry": "Machinery",
+      "NumberOfEmployees": 300,
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -177,7 +245,11 @@
       },
       "Name": "Cascara Collective",
       "Website": "https://cascara-collective.example",
+      "BillingStreet": "270 Example Street",
+      "BillingCity": "Quito",
       "BillingCountry": "Ecuador",
+      "Industry": "Food & Beverage",
+      "NumberOfEmployees": 95,
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -187,7 +259,11 @@
       },
       "Name": "Pour Over Parlor",
       "Website": "https://pour-over-parlor.example",
+      "BillingStreet": "280 Example Street",
+      "BillingCity": "Tokyo",
       "BillingCountry": "Japan",
+      "Industry": "Retail",
+      "NumberOfEmployees": 4200,
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     },
     {
@@ -197,7 +273,11 @@
       },
       "Name": "Honey Process House",
       "Website": "https://honey-process-house.example",
+      "BillingStreet": "290 Example Street",
+      "BillingCity": "San Jose",
       "BillingCountry": "Costa Rica",
+      "Industry": "Food & Beverage",
+      "NumberOfEmployees": 700,
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     }
   ]

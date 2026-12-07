@@ -86,7 +86,7 @@ All sources are converted to this shape before portal entry. It is this skill's 
   "deal_type": "Services",
   "description": "Copilot enablement workshops",
   "partner_rep_name": "Alex Partner",
-  "partner_rep_email": "alex@partner.example",
+  "partner_rep_email": "alex@partner.example.com",
   "seats": 250
 }
 ```

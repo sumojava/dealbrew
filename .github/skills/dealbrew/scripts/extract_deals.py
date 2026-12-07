@@ -44,6 +44,10 @@ NORMALIZED_FIELDS = [
     "partner_rep_email",
     "vendor",
     "products",
+    "customer_address",
+    "customer_city",
+    "customer_industry",
+    "customer_headcount",
 ]
 
 # HubSpot field_maps prefixes read from the deal's associated company or contact.
@@ -266,7 +270,9 @@ def read_hubspot(cfg, opener=urllib.request.urlopen):
         if not after:
             break
     if hs.get("associate_company", True) and rows:
-        _attach_hubspot_associated(rows, "companies", "company", ["name", "domain", "country"],
+        company_props = sorted({"name", "domain"} | {v.split(".", 1)[1] for v in fmap.values()
+                                                       if v and v.startswith("company.")})
+        _attach_hubspot_associated(rows, "companies", "company", company_props,
                                    base, version, token, opener)
     contact_props = sorted({v.split(".", 1)[1] for v in fmap.values() if v and v.startswith("contact.")})
     if contact_props and rows:

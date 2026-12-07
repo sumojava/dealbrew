@@ -97,8 +97,8 @@ class CsvTests(unittest.TestCase):
         self.assertEqual(flag("AWS", enabled=False), "register")
 
     def test_domain_inferred_from_email(self):
-        deal = ed.normalize({"e": "a@Foo.Example"}, {"customer_contact_email": "e"}, "csv", "id", {})
-        self.assertEqual(deal["customer_domain"], "foo.example")
+        deal = ed.normalize({"e": "a@Foo.Example.com"}, {"customer_contact_email": "e"}, "csv", "id", {})
+        self.assertEqual(deal["customer_domain"], "foo.example.com")
 
 
 class HubSpotTests(unittest.TestCase):
@@ -117,7 +117,7 @@ class HubSpotTests(unittest.TestCase):
                          {"id": "902", "properties": {"name": "Globex", "domain": "globex.example"}}]},
             {"results": [{"from": {"id": "1"}, "to": [{"toObjectId": 701}]}]},
             {"results": [{"id": "701", "properties": {"firstname": "Pat", "lastname": "Lee",
-                                                      "email": "pat@acme.example", "jobtitle": "CTO"}}]},
+                                                      "email": "pat@acme.example.com", "jobtitle": "CTO"}}]},
         ])
         os.environ["HUBSPOT_ACCESS_TOKEN"] = "test-token"
         try:

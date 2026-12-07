@@ -35,10 +35,10 @@ def uncaptured():
 
 def services_deal(**kw):
     deal = {"source_id": "X1", "deal_name": "Contoso Beans - GHAS rollout", "customer_company": "Contoso Beans",
-            "customer_contact_email": "Pat.Lee@Contoso-Beans.example", "customer_contact_title": "CISO",
+            "customer_contact_email": "Pat.Lee@Contoso-Beans.example.com", "customer_contact_title": "CISO",
             "customer_contact_first_name": "Pat", "customer_contact_last_name": "Lee", "amount": 120000,
             "currency": "USD", "close_date": "2027-01-31", "description": "Code scanning rollout and training",
-            "products": "", "partner_rep_email": "alex.rivera@partner.example", "seats": "250"}
+            "products": "", "partner_rep_email": "alex.rivera@partner.example.com", "seats": "250"}
     deal.update(kw)
     return deal
 
@@ -122,13 +122,15 @@ class ServicesFormTests(unittest.TestCase):
     def test_example_config_is_ready(self):
         rows, errors, _ = fm.check(self.cfg, "csv")
         self.assertEqual(errors, [])
-        self.assertEqual(len(rows), 17)
+        self.assertEqual(len(rows), 17 + len(self.cfg["portal"]["new_account_form"]["fields"]))
 
     def test_every_field_filled(self):
         v, problems = self.values(services_deal())
         self.assertEqual(problems, [])
-        self.assertEqual(v["Customer Contact Email"], "pat.lee@contoso-beans.example")
-        self.assertEqual(v["Agreement End Date"], "2028-01-31")
+        self.assertEqual(v["Customer Contact Email"], "pat.lee@contoso-beans.example.com")
+        self.assertEqual(v["Agreement End Date"], "01/31/2028")
+        self.assertEqual(v["Estimated PO Close Date"], "Jan 31, 2027")
+        self.assertEqual(v["Customer Contact Title"], "Chief Information Security Officer")
         self.assertEqual(v["GitHub Product(s)"], ["GitHub Advanced Security"])
         self.assertEqual(v["GitHub Services"], ["Enablement/ Training", "Implementation (Adoption/Deploy)"])
         self.assertEqual(v["Who's Invoice Paper will this be delivered on? (Service Motion)"], "Service on Partner Paper")
@@ -155,9 +157,46 @@ class ServicesFormTests(unittest.TestCase):
         self.assertIn("select the portal user whose option contains this", text)
         self.assertIn("Ready to fill.", text)
 
+    def test_date_formats(self):
+        self.assertEqual(fm.format_date("2027-04-05", "MMM d, yyyy"), "Apr 5, 2027")
+        self.assertEqual(fm.format_date("2028-04-05", "MM/dd/yyyy"), "04/05/2028")
+        self.assertEqual(fm.format_date("2028-04-05", "%Y/%m/%d"), "2028/04/05")
+
+    def test_portal_constraints(self):
+        _, problems = self.values(services_deal(customer_contact_title="Lead"))
+        self.assertTrue(any("Customer Contact Title" in p and "5 to 100" in p for p in problems))
+        v, problems = self.values(services_deal(customer_contact_title="VP Eng"))
+        self.assertEqual((v["Customer Contact Title"], problems), ("VP Eng", []))
+        _, problems = self.values(services_deal(deal_name="x" * 256))
+        self.assertTrue(any("Deal Name" in p for p in problems))
+        self.assertEqual(fm.constraint_problems("v", "120000.5", {"pattern": "^[0-9]+(\\.[0-9]{1,2})?$"}), [])
+        self.assertTrue(fm.constraint_problems("v", "1,200", {"pattern": "^[0-9]+(\\.[0-9]{1,2})?$"}))
+
+    def test_account_search_terms(self):
+        self.assertEqual(fm.account_search_terms("Contoso Beans, Inc.", "https://www.contoso-beans.example/"),
+                         ["Contoso Beans, Inc.", "Contoso Beans", "contoso-beans.example"])
+        self.assertEqual(fm.account_search_terms("Fable & Pine GmbH", ""), ["Fable & Pine GmbH", "Fable & Pine"])
+        self.assertEqual(fm.account_search_terms("Northwind", "northwind.example"), ["Northwind", "northwind.example"])
+        result = fm.fill(self.cfg, [services_deal(customer_domain="contoso-beans.example")])[0]
+        acct = next(v for v in result["fields"] if v["label"] == "Customer Account")
+        self.assertEqual(acct["search_terms"], ["Contoso Beans", "contoso-beans.example"])
+
+    def test_new_account_values(self):
+        deal = services_deal(customer_domain="contoso-beans.example", customer_address="1 Example Street",
+                             customer_city="Seattle", customer_country="United States",
+                             customer_industry="Technology", customer_headcount="1,250")
+        acct = fm.fill(self.cfg, [deal])[0]["new_account"]
+        v = {f["label"]: f["value"] for f in acct["fields"]}
+        self.assertEqual(acct["problems"], [])
+        self.assertEqual((v["Industry"], v["Head Count"], v["Business Website"]),
+                         ("Software & Internet", "1250", "contoso-beans.example"))
+        acct = fm.fill(self.cfg, [services_deal(customer_industry="Spacefaring")])[0]["new_account"]
+        self.assertTrue(any("Spacefaring" in p for p in acct["problems"]))
+        self.assertTrue(any("Address" in p and "required" in p for p in acct["problems"]))
+
     def test_portal_user_options_are_never_saved_or_diffed(self):
         captured = [{k: f.get(k) for k in fm.CAPTURED_KEYS} for f in self.cfg["portal"]["form"]["fields"]]
-        captured[0]["options"] = ["Sam Example (sam@partner.example)"]
+        captured[0]["options"] = ["Sam Example (sam@partner.example.com)"]
         self.assertEqual(fm.diff(self.cfg, captured), [])
         cfg, removed = fm.capture(self.cfg, captured)
         self.assertEqual(removed, [])

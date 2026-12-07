@@ -15,18 +15,29 @@ Commands:
 
 Captured form file: a JSON list, in form order, of
   {"label": "...", "required": true, "control": "text|textarea|date|number|select|search_select|radio|checkboxes",
-   "options": ["..."]}
+   "options": ["..."], "constraints": {"minlength": 5, "maxlength": 100}}
+
+portal.new_account_form holds the Request New Account modal the same way (fields with the same
+mapping keys). fill produces its values for every deal; they are used only when the account
+search finds no match and the partner confirms the request.
 
 Mapping keys per form field (besides the captured label, required, control, options):
   source          normalized field or extra field_maps key that feeds the field
   multi, sources  checkbox groups: fields whose text is scanned with keyword_map
   keyword_map     {"phrase": "option"}; whole-word, case-insensitive, longest phrase first
-  transform       "", upper, lower, integer, or date:<strftime format>
+  transform       "", upper, lower, integer, or date:<format>. The format uses the portal's
+                  data-date-format tokens (yyyy, yy, MMMM, MMM, MM, M, dd, d; English month names),
+                  or strftime codes when it contains "%"
+  constraints     captured from the DOM: minlength, maxlength, pattern, min, max, date_format.
+                  fill reports any value that breaks one, so the portal never has to reject it
+  expand          {"CTO": "Chief Technology Officer"}: whole-word expansions applied only when the
+                  value breaks a length constraint; the preview shows them for the partner to confirm
   offset_months   add N months to a YYYY-MM-DD value (agreement end = close date + N)
   value_map       {"crm value": "option"}
   default         used when the source is empty
   match           option_contains: pick the portal option that contains the value (an email);
-                  search: type the value into a searchable select, pick only one confident match
+                  search: type the value into a searchable select, pick only one confident match;
+                  fill lists the search terms in order (name, name without legal suffixes, domain)
   options_from_portal  options are live portal data (user names); never saved, never diffed
   require_currency     money fields: block deals whose currency differs
 
@@ -49,7 +60,12 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from extract_deals import NORMALIZED_FIELDS, field_map_for, load_config  # noqa: E402
 
 PLACEHOLDER = "TO BE CAPTURED"
-CAPTURED_KEYS = ("label", "required", "control", "options")
+CAPTURED_KEYS = ("label", "required", "control", "options", "constraints")
+LEGAL_SUFFIXES = {"incorporated", "inc", "llc", "ltd", "limited", "gmbh", "corp", "corporation", "co",
+                  "company", "plc", "ag", "sa", "bv", "nv", "pty", "srl", "sas", "oy", "ab", "kk", "llp", "lp"}
+DATE_TOKENS = re.compile(r"yyyy|yy|MMMM|MMM|MM|M|dd|d")
+MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September",
+          "October", "November", "December"]
 TRANSFORMS = ("", "upper", "lower", "integer")
 MATCHES = ("", "option_contains", "search")
 PLACEHOLDER_OPTIONS = ("Please Select...",)
@@ -81,10 +97,21 @@ def check(cfg, source):
         errors.append("The Unifyr Register Deal form has not been captured yet. Run the capture step "
                       "(SKILL.md, Setup step 3) before mapping or filling.")
         return rows, errors, warnings
+    _check_fields(form["fields"], cfg, source, "", rows, errors, warnings)
+    acct = (cfg.get("portal") or {}).get("new_account_form") or {}
+    if acct.get("fields"):
+        _check_fields(acct["fields"], cfg, source, "Request New Account > ", rows, errors, warnings)
+    else:
+        warnings.append("portal.new_account_form is not set; a deal whose account is not found cannot be "
+                        "requested as a new account")
+    return rows, errors, warnings
+
+
+def _check_fields(fields, cfg, source, prefix, rows, errors, warnings):
     defaults = cfg.get("defaults") or {}
     seen = set()
-    for f in form["fields"]:
-        label = f["label"]
+    for f in fields:
+        label = prefix + f["label"]
         if label in seen:
             errors.append(f'"{label}": label appears twice in portal.form.fields')
         seen.add(label)
@@ -116,6 +143,9 @@ def check(cfg, source):
             errors.append(f'"{label}": required by Unifyr but has no source and no default')
         if transform and transform not in TRANSFORMS and not transform.startswith("date:"):
             errors.append(f'"{label}": unknown transform "{transform}"')
+        portal_fmt = (f.get("constraints") or {}).get("date_format")
+        if portal_fmt and transform != "date:" + portal_fmt:
+            errors.append(f'"{label}": the portal expects dates as "{portal_fmt}"; set transform to "date:{portal_fmt}"')
         if options:
             mapped = list((f.get("value_map") or {}).values()) + list((f.get("keyword_map") or {}).values())
             bad = [v for v in mapped + ([default] if default else []) if v not in options]
@@ -141,7 +171,6 @@ def check(cfg, source):
         rows.append({"label": label, "required": bool(f.get("required")), "control": f.get("control", ""),
                      "source": key, "crm_field": crm or ("(default)" if default != "" else "(none)"),
                      "how": ", ".join(how)})
-    return rows, errors, warnings
 
 
 def render(rows):
@@ -159,7 +188,8 @@ def _validate_captured(captured):
     for f in captured:
         if not isinstance(f, dict) or not f.get("label"):
             raise ValueError("every captured field needs a label")
-    return [{k: f.get(k, [] if k == "options" else "" if k == "control" else None) for k in CAPTURED_KEYS}
+    empty = {"options": [], "control": "", "constraints": {}}
+    return [{k: f.get(k) or empty.get(k) if k in empty else f.get(k) for k in CAPTURED_KEYS}
             for f in captured]
 
 
@@ -190,8 +220,10 @@ def diff(cfg, captured):
     changes = [f'added: "{k}"' for k in fresh if k not in saved]
     changes += [f'removed: "{k}"' for k in saved if k not in fresh]
     for k in fresh.keys() & saved.keys():
-        for attr in ("required", "control", "options"):
+        for attr in ("required", "control", "options", "constraints"):
             a, b = saved[k].get(attr), fresh[k].get(attr)
+            if attr == "constraints":
+                a, b = a or {}, b or {}
             if attr == "options":
                 if saved[k].get("options_from_portal"):
                     continue
@@ -224,6 +256,72 @@ def _keywords(f, deal):
     return sorted(picked, key=lambda o: options.index(o) if o in options else len(options))
 
 
+def format_date(iso, fmt):
+    """Format a YYYY-MM-DD value with portal tokens (MMM d, yyyy) or, if fmt has "%", strftime."""
+    d = datetime.strptime(iso, "%Y-%m-%d")
+    if "%" in fmt:
+        return d.strftime(fmt)
+    parts = {"yyyy": f"{d.year:04d}", "yy": f"{d.year % 100:02d}", "MMMM": MONTHS[d.month - 1],
+             "MMM": MONTHS[d.month - 1][:3], "MM": f"{d.month:02d}", "M": str(d.month),
+             "dd": f"{d.day:02d}", "d": str(d.day)}
+    return DATE_TOKENS.sub(lambda m: parts[m.group(0)], fmt)
+
+
+def account_search_terms(name, domain=""):
+    """Ordered, de-duplicated search terms: the name, the name without legal suffixes and
+    punctuation, then the bare website domain. Account names are saved in different ways in
+    GitHub's CRM, so each term is tried until the partner confirms a candidate."""
+    terms = []
+    name = (name or "").strip()
+    if name:
+        terms.append(name)
+        words = re.sub(r"[^\w\s&-]", " ", name).split()
+        while words and words[-1].lower().strip(".") in LEGAL_SUFFIXES:
+            words.pop()
+        terms.append(" ".join(words))
+    host = re.sub(r"^[a-z]+://", "", (domain or "").strip().lower()).split("/")[0]
+    host = host[4:] if host.startswith("www.") else host
+    if host:
+        terms.append(host)
+    out = []
+    for t in terms:
+        if t and t.lower() not in [o.lower() for o in out]:
+            out.append(t)
+    return out
+
+
+def constraint_problems(label, value, constraints):
+    c = constraints or {}
+    if value in ("", []) or isinstance(value, list):
+        return []
+    v, out = str(value), []
+    lo, hi = c.get("minlength"), c.get("maxlength")
+    if lo is not None and len(v) < int(lo) or hi is not None and len(v) > int(hi):
+        out.append(f'"{label}": "{v}" must be {lo or 0} to {hi or "any"} characters')
+    if c.get("pattern") and not re.fullmatch(c["pattern"], v):
+        out.append(f'"{label}": "{v}" does not match the portal pattern {c["pattern"]}')
+    for bound, ok in (("min", lambda x, b: x >= b), ("max", lambda x, b: x <= b)):
+        if c.get(bound) is not None:
+            try:
+                if not ok(float(v), float(c[bound])):
+                    out.append(f'"{label}": {v} is outside the portal {bound} {c[bound]}')
+            except ValueError:
+                out.append(f'"{label}": "{v}" is not a number')
+    return out
+
+
+def _expand(f, value):
+    """Expand abbreviations (CTO) only when the value breaks a length constraint."""
+    c = f.get("constraints") or {}
+    if not value or not f.get("expand") or not constraint_problems("", value, {k: c.get(k) for k in
+                                                                                ("minlength", "maxlength")}):
+        return value
+    for short, long_ in sorted(f["expand"].items(), key=lambda kv: -len(kv[0])):
+        value = re.sub(r"(?<![A-Za-z0-9])" + re.escape(short) + r"(?![A-Za-z0-9])", long_, value,
+                       flags=re.IGNORECASE)
+    return value
+
+
 def _apply(f, deal):
     if f.get("multi"):
         return _keywords(f, deal) or ([f["default"]] if f.get("default") else [])
@@ -246,34 +344,53 @@ def _apply(f, deal):
     elif value and t == "integer":
         value = str(int(round(float(value.replace(",", "")))))
     elif value and t.startswith("date:"):
-        value = datetime.strptime(value, "%Y-%m-%d").strftime(t[5:])
-    return value
+        value = format_date(value, t[5:])
+    return _expand(f, value)
+
+
+def _fill_fields(fields, deal, problems):
+    values = []
+    for f in fields:
+        try:
+            value = _apply(f, deal)
+        except ValueError as exc:
+            value = ""
+            problems.append(f'"{f["label"]}": could not transform: {exc}')
+        if f.get("required") and value in ("", []):
+            problems.append(f'"{f["label"]}": required but empty')
+        for v in value if isinstance(value, list) else [value] if value else []:
+            if f.get("options") and v not in f["options"]:
+                problems.append(f'"{f["label"]}": "{v}" is not an option; add it to value_map')
+        problems.extend(constraint_problems(f["label"], value, f.get("constraints")))
+        cur = f.get("require_currency")
+        if cur and str(deal.get("currency") or cur).upper() != cur.upper():
+            problems.append(f'"{f["label"]}": deal currency is {deal.get("currency")}, the form wants {cur}; '
+                            "convert the amount with the partner")
+        entry = {"label": f["label"], "control": f.get("control", ""), "value": value,
+                 "required": bool(f.get("required")), "match": f.get("match", "")}
+        raw = str(deal.get(f.get("source", "")) or "").strip()
+        if f.get("expand") and raw and value != raw and raw.lower() not in {
+                str(k).lower() for k in (f.get("value_map") or {})}:
+            entry["expanded_from"] = raw
+        if f.get("match") == "search":
+            entry["search_terms"] = account_search_terms(value, deal.get("customer_domain", ""))
+        values.append(entry)
+    return values
 
 
 def fill(cfg, deals):
     form = form_of(cfg)
+    acct = ((cfg.get("portal") or {}).get("new_account_form") or {}).get("fields") or []
     out = []
     for deal in deals:
-        values, problems = [], []
-        for f in form["fields"]:
-            try:
-                value = _apply(f, deal)
-            except ValueError as exc:
-                value = ""
-                problems.append(f'"{f["label"]}": could not transform: {exc}')
-            if f.get("required") and value in ("", []):
-                problems.append(f'"{f["label"]}": required but empty')
-            for v in value if isinstance(value, list) else [value] if value else []:
-                if f.get("options") and v not in f["options"]:
-                    problems.append(f'"{f["label"]}": "{v}" is not an option; add it to value_map')
-            cur = f.get("require_currency")
-            if cur and str(deal.get("currency") or cur).upper() != cur.upper():
-                problems.append(f'"{f["label"]}": deal currency is {deal.get("currency")}, the form wants {cur}; '
-                                "convert the amount with the partner")
-            values.append({"label": f["label"], "control": f.get("control", ""), "value": value,
-                           "required": bool(f.get("required")), "match": f.get("match", "")})
-        out.append({"source_id": deal.get("source_id"), "deal_name": deal.get("deal_name"),
-                    "github_flag": deal.get("github_flag"), "fields": values, "problems": problems})
+        problems, acct_problems = [], []
+        values = _fill_fields(form["fields"], deal, problems)
+        item = {"source_id": deal.get("source_id"), "deal_name": deal.get("deal_name"),
+                "github_flag": deal.get("github_flag"), "fields": values, "problems": problems}
+        if acct:
+            item["new_account"] = {"fields": _fill_fields(acct, deal, acct_problems),
+                                   "problems": acct_problems}
+        out.append(item)
     return out
 
 
@@ -288,11 +405,25 @@ def render_preview(result):
         for v in d["fields"]:
             value = "; ".join(v["value"]) if isinstance(v["value"], list) else v["value"]
             note = notes.get(v.get("match"), "")
+            if v.get("search_terms"):
+                note = "search in order: " + " / ".join(v["search_terms"]) + "; partner confirms a candidate"
+            if v.get("expanded_from"):
+                note = f'expanded from "{v["expanded_from"]}"; confirm'
             if v.get("required") and value == "":
                 note = "MISSING (required)"
             label = v["label"] + (" *" if v.get("required") else "")
             out.append(f"| {label} | {value.replace('|', '/') or '-'} | {note} |")
         out += ["", ("Blocked: " + "; ".join(d["problems"])) if d["problems"] else "Ready to fill.", ""]
+        acct = d.get("new_account")
+        if acct:
+            out += ["Request New Account (only if no search candidate fits; needs your confirmation):", "",
+                    "| Field | Value |", "|---|---|"]
+            for v in acct["fields"]:
+                label = v["label"] + (" *" if v.get("required") else "")
+                value = v["value"] or ("MISSING (required)" if v.get("required") else "-")
+                out.append(f"| {label} | {str(value).replace('|', '/')} |")
+            out += ["", ("New account blocked: " + "; ".join(acct["problems"])) if acct["problems"]
+                    else "New account request ready if needed.", ""]
     return "\n".join(out)
 
 

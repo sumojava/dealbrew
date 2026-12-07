@@ -36,6 +36,10 @@ STAGES = [("Discovery", "0.1"), ("Qualification", "0.2"), ("Technical Validation
           ("Proposal", "0.6"), ("Negotiation", "0.8"), ("Closed Won", "1.0"), ("Closed Lost", "0.0")]
 # Per-deal vendor, area, summary, and close date, shared with the Salesforce seed.
 PLAN = json.load(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "deal_plan.json")))["deals"]
+# Fictional company profile values; industry values are HubSpot's built-in industry options.
+INDUSTRIES = ["AIRLINES_AVIATION", "LOGISTICS_AND_SUPPLY_CHAIN", "HOSPITALITY", "RETAIL",
+              "COMPUTER_SOFTWARE", "FOOD_BEVERAGES", "LEISURE_TRAVEL_TOURISM"]
+EMPLOYEES = [450, 1200, 8000, 2500, 600, 15000, 300, 950, 4200, 700]
 DEAL_TO_COMPANY = 5  # HUBSPOT_DEFINED primary deal-to-company association
 VENDOR_PROPERTY = {"name": "vendor", "label": "Vendor", "type": "enumeration",
                    "fieldType": "select", "groupName": "dealinformation",
@@ -57,7 +61,10 @@ def build():
         area, close = plan["area"], plan["close_date"]
         month = calendar.month_name[int(close[5:7])]
         companies.append({"name": company, "domain": f"{code.lower()}-airport.example",
-                          "country": country, "description": TAG})
+                          "address": f"{100 + i * 10} Example Street", "city": name,
+                          "country": country, "industry": INDUSTRIES[i % len(INDUSTRIES)],
+                          "numberofemployees": str(EMPLOYEES[i % len(EMPLOYEES)]),
+                          "description": TAG})
         deals.append({"dealname": f"{company} - Services - {close[:4]} {month} - {area}",
                       "pipeline": "default", "stage_label": stage, "closedate": close,
                       "amount": str(rng.randrange(20000, 700001, 5000)), "vendor": plan["vendor"],
@@ -65,7 +72,7 @@ def build():
         person = plan["contact"]
         contacts.append({"firstname": person["first"], "lastname": person["last"],
                          "jobtitle": person["title"],
-                         "email": f"{person['first']}.{person['last']}@{code.lower()}-airport.example".lower()})
+                         "email": f"{person['first']}.{person['last']}@{code.lower()}-airport.example.com".lower()})
     return companies, deals, contacts
 
 
@@ -172,6 +179,9 @@ def main():
         for r in call("POST", "/crm/v3/objects/companies/batch/create", token,
                       {"inputs": [{"properties": c} for c in new]})["results"]:
             company_ids[r["properties"]["name"]] = r["id"]
+    old = [{"id": company_ids[c["name"]], "properties": c} for c in companies if c not in new]
+    if old:
+        call("POST", "/crm/v3/objects/companies/batch/update", token, {"inputs": old})
     ensure_vendor_property(token)
     ensure_property(token, SEATS_PROPERTY)
     # Match deals by their "{company} - Services - " prefix so renamed deals are updated, not duplicated.
@@ -211,7 +221,7 @@ def main():
         # The default association endpoint is idempotent.
         call("PUT", f"/crm/v4/objects/deals/{deal_ids[c['name']]}/associations/default/contacts/"
              f"{contact_ids[p['email']]}", token)
-    print(f"Companies: {len(new)} created, {len(companies) - len(new)} already existed. "
+    print(f"Companies: {len(new)} created, {len(old)} updated in place. "
           f"Deals: {len(made)} created, {len(updates)} updated in place. "
           f"Contacts: {len(new_contacts)} created, {len(contacts) - len(new_contacts)} already existed.")
     print("Stage IDs for milestone.values:", json.dumps(stage_ids))

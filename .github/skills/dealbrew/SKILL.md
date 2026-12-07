@@ -17,7 +17,7 @@ For direct API integration, see [API.md](API.md).
 | Milestone filter | **Required, set by each partner** (`milestone.field` + `milestone.values`). There is no single milestone for every partner: you choose the CRM stage or stages that mean a deal is ready to register. Check your partner program's registration rules when you choose. The extractor stops if the milestone is not set. |
 | Portal login | Done by the partner in the browser. The agent never types, reads, or stores credentials. |
 | Partner portal | `https://portal.github.partners/`. The login page heading is "Approved GitHub Services & Channel partner?" with Email Address and Password fields. After sign-in, the hash routes (for example `/#/deals/`) load directly. |
-| Services deal form | **Captured** from a partner view on 2026-12-04 (Deal Registration > Register a Services deal). All 17 fields, required flags, and options are in `config.example.json` `portal.form`, with reference mappings for CSV, HubSpot, and Salesforce in `examples/`. Still unverified: the date input format, the sub-fields behind "Request New Account", and an end-to-end fill in the live form. |
+| Services deal form | **Captured** from a partner view on 2026-12-04 (Deal Registration > Register a Services deal). All 17 fields, required flags, and options are in `config.example.json` `portal.form`, with reference mappings for CSV, HubSpot, and Salesforce in `examples/`. A fill-then-Cancel test on the live form (nothing saved) confirmed the date formats, the value and checkbox handling, and each field's validation rules, and captured the "Request New Account" modal. Still not captured: the Country options in that modal, and the seats range check. |
 | Licenses deal form | **Unverified, not supported.** The menu entry "Register a Licenses deal" exists and states "Direct reselling agreement required" and "If you are selling via CSP, registration is not required". Its form has not been captured. |
 | Metered opportunities | **Unavailable.** The menu shows "Register Metered Opportunity" as Coming Soon. |
 | First-run onboarding | Implemented as an interview (below). `scripts/setup_check.py` reports which steps are done. |
@@ -116,29 +116,46 @@ The Services form ("Register a New Deal" > "Deal Details") is already captured i
 | Unifyr field | Control | Reference mapping |
 |---|---|---|
 | Partner Sales Rep * | select of your portal users, shown as "Name (email)" | `partner_rep_email`; selects the option containing that email, asks if none does |
-| Customer Account * | searchable select ("Search GitHub Account Database (SFDC)") | `customer_company`; select only on one confident match, else ask. Fallback: "Request New Account" (sub-fields not captured yet) |
-| Customer Contact Email * | text | `customer_contact_email` |
-| Customer Contact Title * | text | `customer_contact_title` |
+| Customer Account * | searchable select ("Search GitHub Account Database (SFDC)") | `customer_company`, then the name without legal suffixes, then `customer_domain`; the partner confirms a candidate. Fallback: "Request New Account" (see below) |
+| Customer Contact Email * | text, up to 255 characters | `customer_contact_email`. The portal rejects some reserved test domains, such as a bare `.example` ending; test data uses `name@company.example.com` |
+| Customer Contact Title * | text, 5 to 100 characters | `customer_contact_title`; short titles such as CTO or CISO are expanded (`expand`) and shown for the partner to confirm |
 | Customer Contact First Name * | text | `customer_contact_first_name` |
 | Customer Contact Last Name * | text | `customer_contact_last_name` |
-| Deal Name * | text | `deal_name` |
+| Deal Name * | text, up to 255 characters | `deal_name` |
 | Did you use white-label offerings materials to support this deal? * | radio Yes / No | default `No` |
 | Is this deal associated with an GitHub or Microsoft incentive, campaign, GTM program? * | select | default `None` |
-| Estimated Services Value (USD) * | number | `amount`, whole dollars; a non-USD deal is blocked |
-| Estimated PO Close Date * | date | `close_date` (input format not captured yet) |
-| Agreement End Date * | date | `close_date` + `offset_months` (12 in the examples), or map your own field |
+| Estimated Services Value (USD) * | number: digits, at most 2 decimals, no commas or symbols | `amount`, whole dollars; a non-USD deal is blocked |
+| Estimated PO Close Date * | date, format `MMM d, yyyy` (Apr 15, 2027); past dates allowed | `close_date` |
+| Agreement End Date * | date, format `MM/dd/yyyy` (04/15/2028) | `close_date` + `offset_months` (12 in the examples), or map your own field |
 | Updates & Notes | text, optional; syncs to GitHub's CRM | `description` |
 | GitHub Product(s) * | checkboxes | keywords in deal name, description, and products |
 | GitHub Services * | checkboxes | keywords in deal name, description, and products |
 | Who's Invoice Paper will this be delivered on? (Service Motion) * | select | default `Service on Partner Paper` |
-| # of Seats this services engagement will influence * | text | `seats` |
+| # of Seats this services engagement will influence * | text with a range check (limits unknown) | `seats`, plain integer |
+
+**Request New Account.** If the account search finds nothing that fits, the Customer Account field's "Request New Account" link opens a modal (`form[name="accountForm"]`), saved as `portal.new_account_form`:
+
+| Field | Control | Reference mapping |
+|---|---|---|
+| GitHub Account Executive | text, optional | left blank |
+| Company Name * | text, up to 255 | `customer_company` |
+| Address * | text, up to 255 | `customer_address` (Salesforce `Account.BillingStreet`, HubSpot `company.address`) |
+| City * | text, up to 255 | `customer_city` (`Account.BillingCity`, `company.city`) |
+| Country * | searchable select (options not captured) | `customer_country`; select only an exact match, else ask |
+| Industry * | select | `customer_industry` (`Account.Industry`, `company.industry`) through `value_map` to the exact options below |
+| Head Count * | number, up to 6 digits | `customer_headcount` (`Account.NumberOfEmployees`, `company.numberofemployees`) |
+| Business Website * | text, up to 255 | `customer_domain` |
+
+Industry options, exactly as the portal shows them: Agriculture & Mining, Business Services, Computer & Electronics, Consumer Services, Education, Energy & Utilities, Financial Services, Food & Beverage, Government, Healthcare, Manufacturing, Media & Entertainment, Not for Profit, Other, Real State & Construction, Retail, Software & Internet, Telecommunications, Transportation & Storage, "Travel; Recreation; and Leisure", Wholesale & Distribution. The example `value_map` covers the standard Salesforce Industry values and common HubSpot industry values; an unmapped value blocks the request until you add it. The modal's Submit sends an account request to GitHub, so it follows the same rule as Submit Deal: explicit partner confirmation for that deal, and never in a test run.
 
 The reference CRM fields are in `examples/config.csv.json`, `examples/config.hubspot.json` (`contact.*`, `seats`), and `examples/config.salesforce.json` (`PrimaryContact.*`, `Seats__c`). Replace them with your own fields.
 
 Mapping keys for each entry in `portal.form.fields`:
 
 - `source`: a normalized field (see "Normalized deal fields") or an extra key you add to `field_maps.<source>`, for example `"industry": "Industry"`.
-- `transform`: `date:<format>` (for example `date:%m/%d/%Y`), `integer`, `upper`, or `lower`.
+- `transform`: `date:<format>`, `integer`, `upper`, or `lower`. Date formats use the portal's `data-date-format` tokens (`yyyy`, `yy`, `MMMM`, `MMM`, `MM`, `M`, `dd`, `d`, English month names), for example `date:MMM d, yyyy`; a format containing `%` is read as strftime.
+- `constraints`: the field's validation rules, captured from the DOM (`minlength`, `maxlength`, `pattern`, `min`, `max`, `date_format`). The preview blocks any value that breaks one, so the portal never has to reject it. `check` fails if a date field's `transform` does not match its captured `date_format`.
+- `expand` (Customer Contact Title): abbreviations such as CTO, CISO, VP, and Dir are expanded only when the title is shorter than the portal allows. The preview marks the field "expanded from ...; confirm".
 - `value_map` (dropdowns): your CRM value to the Unifyr option. Matching is case-insensitive; targets must be captured options.
 - `default`: the value used when the source is empty, or the only value when a field has no CRM source (white-label, incentive, Service Motion).
 - `offset_months`: add months to a date source (used for Agreement End Date).
@@ -303,11 +320,17 @@ For each selected deal:
 1. Open a fresh Services form ("Deal Registration" > "Register a Services deal").
 2. Fill each field from that deal's entry in `out/form_values.json`, by label:
    - Partner Sales Rep: select the option whose text contains the deal's rep email. If none does, ask the partner which user to pick.
-   - Customer Account: type the customer company name into "Search GitHub Account Database (SFDC)". Select a result only if exactly one is a confident match; otherwise show the results and ask the partner. If the account does not exist, use "Request New Account" only with the partner's approval, and snapshot its sub-fields so they can be added to the map.
-   - Text, number, and date fields: `browser_fill_form` / `browser_type`. On the first fill, check the date format the field accepts and, with the partner, set `transform` to `date:<format>` on both date fields.
+   - Customer Account: if the account is in GitHub's CRM, the search finds it; account names are saved in different ways, so try each term in the entry's `search_terms` in order (company name, name without legal suffixes such as Inc, LLC, Ltd, GmbH, or Corp, then the website domain). For each term:
+     1. Click "Select box activate" inside `#accountUiSelect`. Do not type yet; that only focuses a hidden input that keeps the first character.
+     2. Type the term into the now-visible `input.ui-select-search`, wait about 3 seconds for the server search, then read the `.ui-select-choices-row` items (company name plus an address or domain).
+     3. Show the partner the top candidates for this deal and select one only after they confirm it.
+     If no term finds an account that fits, use "Request New Account": click it, fill the modal from the deal's `new_account` values, show them to the partner, and click the modal's Submit only after they confirm for this deal (Close otherwise).
+     Privacy: search results are real GitHub customer accounts. Show only the candidates for the current deal. Never log, store, or write them to files, the ledger, or screenshots you keep.
+   - Date fields: type the formatted value one character at a time (`browser_type` with `slowly: true`), then press Escape to close the picker. Estimated PO Close Date uses `MMM d, yyyy`; Agreement End Date uses `MM/dd/yyyy`.
+   - Text and number fields: `browser_fill_form` / `browser_type`. The value field takes digits only, such as `120000`.
    - Selects and radios: `browser_select_option` / `browser_click` with the exact option. Checkboxes: tick each listed option.
    - Leave optional fields with an empty value blank. If a label is missing or an option is rejected, stop and go back to Phase 3 step 3.
-3. Snapshot the filled form and show the partner the values in a table.
+3. Check validation, not only the required markers: look for any visible validation message (for example "Please enter a valid email address" or "Please enter a value between 5 and 100 characters") and any input with an `ng-invalid` class. Fix only with the partner's approval. Then snapshot the filled form and show the partner the values in a table.
 4. Ask: "Save this deal as a draft?" (`submit_mode: draft`) or "Submit this deal to GitHub?" (`submit_mode: submit`). Options: Save as Draft or Submit Deal, Skip, Stop. To abandon a form, click "Cancel".
 5. Click the matching button (`portal.draft_button_label` or `portal.submit_button_label`). Wait for a confirmation message or deal ID, and capture its text.
 6. Record the outcome:
@@ -324,7 +347,7 @@ Show a table of submitted, saved-as-draft, skipped, and failed deals with the po
 
 ## Normalized deal fields
 
-`deal_name`, `customer_company`, `customer_domain`, `customer_contact_first_name`, `customer_contact_last_name`, `customer_contact_email`, `customer_contact_title`, `customer_country`, `amount`, `currency`, `close_date` (YYYY-MM-DD), `deal_type`, `description`, `partner_rep_name`, `partner_rep_email`, `vendor`, `seats`, plus `source` and `source_id`.
+`deal_name`, `customer_company`, `customer_domain`, `customer_contact_first_name`, `customer_contact_last_name`, `customer_contact_email`, `customer_contact_title`, `customer_country`, `amount`, `currency`, `close_date` (YYYY-MM-DD), `deal_type`, `description`, `partner_rep_name`, `partner_rep_email`, `vendor`, `seats`, and, for Request New Account, `customer_address`, `customer_city`, `customer_industry`, `customer_headcount`, plus `source` and `source_id`.
 
 Any other key you add to `field_maps.<source>` (for example `"industry": "Industry"`) is read from the CRM and carried on the deal under that key, so `portal.form` can use it as a `source`.
 
@@ -352,6 +375,7 @@ Required by default: `deal_name`, `customer_company`, `amount`, `close_date`. Un
 | Sign-in fails, CAPTCHA, or in-app access denied | Stop. Partner contacts their GitHub partner manager |
 | Playwright MCP fails to start with "MCP lifecycle negotiation did not complete within 60000 ms" | Startup through `npx` was too slow. Install it globally and point the MCP server command at `playwright-mcp` (see "Playwright MCP prerequisite") |
 | `form map is not ready` | Run `form_map.py check` and fix each error: add a source or default for each required Unifyr field |
+| Preview shows a value breaking a portal rule (length, pattern, "must be 5 to 100 characters") | Fix the CRM value, or add an `expand` or `value_map` entry, then rerun the preview |
 | Preview shows "Blocked" | Fill the missing CRM value (for example contact title or seats) or adjust the map; then rerun the preview |
 | `form_map.py diff` exits 3, or a form label is not found | The portal form changed. Re-capture (Setup step 3) and re-map the changed fields |
 | `--record` says the link is not recognized | Use a Salesforce Opportunity link or a HubSpot deal link, not an account, company, or report link |

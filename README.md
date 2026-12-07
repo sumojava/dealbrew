@@ -58,11 +58,15 @@ Most partners sell for several vendors, so dealbrew checks each deal in this ord
 
 A bare "Copilot" or "Actions" alone does not count, so "Microsoft 365 Copilot" is not flagged. If every deal in your source is a GitHub deal, set `github_filter.enabled` to `false`.
 
+## How it finds the customer account
+
+If the customer's account is already in GitHub's CRM, the portal's account search finds it. Account names are not always saved the same way, so dealbrew searches the company name, then the name without legal suffixes (Inc, LLC, Ltd, GmbH, Corp) and punctuation, then the website domain. It shows you the candidates for that deal and selects one only after you confirm. If none fits, it fills the portal's Request New Account form from your CRM's account fields (address, city, country, industry, head count, website) and asks before sending the request. Search results are real GitHub customer accounts; dealbrew never logs or saves them.
+
 ## Safety
 
 - **You sign in.** dealbrew never asks for, types, or stores passwords, MFA codes, cookies, or session tokens.
 - **Dry run first.** Nothing is filled until you approve the preview.
-- **Save as Draft by default.** `portal.submit_mode` is `draft` unless you change it. In `submit` mode, dealbrew asks you to confirm each deal before it clicks Submit Deal, because a submitted deal goes straight to GitHub's live registration queue.
+- **Save as Draft by default.** `portal.submit_mode` is `draft` unless you change it. In `submit` mode, dealbrew asks you to confirm each deal before it clicks Submit Deal, because a submitted deal goes straight to GitHub's live registration queue. A Request New Account submission also goes to GitHub, so it gets the same per-deal confirmation.
 - **Read-only CRM access.** dealbrew never changes CRM records.
 - **Local files stay local.** `config.json`, `.env`, `out/`, and the ledger are git-ignored because they can contain customer names.
 

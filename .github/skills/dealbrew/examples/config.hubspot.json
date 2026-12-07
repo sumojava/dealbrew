@@ -17,7 +17,7 @@
   "defaults": {
     "currency": "USD",
     "deal_type": "Services",
-    "partner_rep_email": "alex.rivera@partner.example",
+    "partner_rep_email": "alex.rivera@partner.example.com",
     "_partner_rep_email_comment": "HubSpot deals carry no rep email here; replace with your own portal user's email or map hubspot_owner_id to it."
   },
   "ledger_path": "out/ledger.json",
@@ -66,7 +66,11 @@
       "customer_contact_last_name": "contact.lastname",
       "customer_contact_email": "contact.email",
       "customer_contact_title": "contact.jobtitle",
-      "seats": "seats"
+      "seats": "seats",
+      "customer_address": "company.address",
+      "customer_city": "company.city",
+      "customer_industry": "company.industry",
+      "customer_headcount": "company.numberofemployees"
     }
   },
   "portal": {
@@ -94,7 +98,8 @@
           "source": "partner_rep_email",
           "match": "option_contains",
           "options_from_portal": true,
-          "_comment": "Options are your portal users shown as Name (email). The skill selects the one containing this email and asks you if none does."
+          "_comment": "Options are your portal users shown as Name (email). The skill selects the one containing this email and asks you if none does.",
+          "constraints": {}
         },
         {
           "label": "Customer Account",
@@ -103,7 +108,8 @@
           "options": [],
           "source": "customer_company",
           "match": "search",
-          "_comment": "Search GitHub Account Database (SFDC). Select only on one confident match, else ask. Fallback: Request New Account (its sub-fields are captured the first time it is used)."
+          "_comment": "Searchable select (Search GitHub Account Database (SFDC)). The skill searches the company name, then the name without legal suffixes, then the website domain, and the partner confirms one candidate. If none fits, use Request New Account (portal.new_account_form). Never log or save search results.",
+          "constraints": {}
         },
         {
           "label": "Customer Contact Email",
@@ -111,35 +117,61 @@
           "control": "text",
           "options": [],
           "source": "customer_contact_email",
-          "transform": "lower"
+          "transform": "lower",
+          "constraints": {
+            "maxlength": 255
+          },
+          "_comment": "The portal's email check rejects some reserved test domains (a bare .example ending); use a full domain such as name@company.example.com in test data."
         },
         {
           "label": "Customer Contact Title",
           "required": true,
           "control": "text",
           "options": [],
-          "source": "customer_contact_title"
+          "source": "customer_contact_title",
+          "constraints": {
+            "minlength": 5,
+            "maxlength": 100
+          },
+          "expand": {
+            "CEO": "Chief Executive Officer",
+            "CTO": "Chief Technology Officer",
+            "CIO": "Chief Information Officer",
+            "CISO": "Chief Information Security Officer",
+            "CFO": "Chief Financial Officer",
+            "COO": "Chief Operating Officer",
+            "SVP": "Senior Vice President",
+            "EVP": "Executive Vice President",
+            "VP": "Vice President",
+            "Dir": "Director"
+          },
+          "_comment": "The portal requires 5 to 100 characters. Short titles such as CTO are expanded and shown in the preview for you to confirm."
         },
         {
           "label": "Customer Contact First Name",
           "required": true,
           "control": "text",
           "options": [],
-          "source": "customer_contact_first_name"
+          "source": "customer_contact_first_name",
+          "constraints": {}
         },
         {
           "label": "Customer Contact Last Name",
           "required": true,
           "control": "text",
           "options": [],
-          "source": "customer_contact_last_name"
+          "source": "customer_contact_last_name",
+          "constraints": {}
         },
         {
           "label": "Deal Name",
           "required": true,
           "control": "text",
           "options": [],
-          "source": "deal_name"
+          "source": "deal_name",
+          "constraints": {
+            "maxlength": 255
+          }
         },
         {
           "label": "Did you use white-label offerings materials to support this deal?",
@@ -149,7 +181,8 @@
             "Yes",
             "No"
           ],
-          "default": "No"
+          "default": "No",
+          "constraints": {}
         },
         {
           "label": "Is this deal associated with an GitHub or Microsoft incentive, campaign, GTM program?",
@@ -164,7 +197,8 @@
             "MSFT - AIP/AAP",
             "MSFT - ECIF"
           ],
-          "default": "None"
+          "default": "None",
+          "constraints": {}
         },
         {
           "label": "Estimated Services Value (USD)",
@@ -173,7 +207,12 @@
           "options": [],
           "source": "amount",
           "transform": "integer",
-          "require_currency": "USD"
+          "require_currency": "USD",
+          "constraints": {
+            "pattern": "^[0-9]+(\\.[0-9]{1,2})?$",
+            "min": 0
+          },
+          "_comment": "Digits only, at most 2 decimals, no commas or currency symbols."
         },
         {
           "label": "Estimated PO Close Date",
@@ -181,8 +220,11 @@
           "control": "date",
           "options": [],
           "source": "close_date",
-          "transform": "",
-          "_comment": "Input format not captured yet. Confirm it on the first fill, then set transform to date:<format>."
+          "transform": "date:MMM d, yyyy",
+          "_comment": "Captured format (data-date-format). Type the value, then press Escape to close the picker. Past dates are allowed.",
+          "constraints": {
+            "date_format": "MMM d, yyyy"
+          }
         },
         {
           "label": "Agreement End Date",
@@ -190,9 +232,12 @@
           "control": "date",
           "options": [],
           "source": "close_date",
-          "transform": "",
+          "transform": "date:MM/dd/yyyy",
           "offset_months": 12,
-          "_comment": "Per-partner rule: close date + offset_months, or set source to a mapped agreement_end_date field and remove offset_months."
+          "_comment": "Captured format MM/dd/yyyy. Per-partner rule: close date + offset_months, or set source to a mapped agreement_end_date field and remove offset_months.",
+          "constraints": {
+            "date_format": "MM/dd/yyyy"
+          }
         },
         {
           "label": "Updates & Notes",
@@ -200,7 +245,8 @@
           "control": "textarea",
           "options": [],
           "source": "description",
-          "_comment": "Any changes here will reflect back in GitHub's CRM."
+          "_comment": "Any changes here will reflect back in GitHub's CRM.",
+          "constraints": {}
         },
         {
           "label": "GitHub Product(s)",
@@ -240,7 +286,8 @@
             "managed user": "GitHub Enterprise-Managed User (EMU)",
             "managed users": "GitHub Enterprise-Managed User (EMU)"
           },
-          "_comment": "Keywords found in deal name, description, and products. Bare Copilot is not mapped (Microsoft 365 Copilot is Microsoft). The partner confirms the result in the preview."
+          "_comment": "Keywords found in deal name, description, and products. Bare Copilot is not mapped (Microsoft 365 Copilot is Microsoft). The partner confirms the result in the preview.",
+          "constraints": {}
         },
         {
           "label": "GitHub Services",
@@ -284,7 +331,8 @@
             "proof of concept": "POC/ Pilot",
             "workflow": "Workflow Consultation",
             "modernization": "Workflow Consultation"
-          }
+          },
+          "constraints": {}
         },
         {
           "label": "Who's Invoice Paper will this be delivered on? (Service Motion)",
@@ -295,7 +343,8 @@
             "Service on Partner Paper",
             "Service on GH Paper"
           ],
-          "default": "Service on Partner Paper"
+          "default": "Service on Partner Paper",
+          "constraints": {}
         },
         {
           "label": "# of Seats this services engagement will influence",
@@ -303,7 +352,179 @@
           "control": "text",
           "options": [],
           "source": "seats",
+          "transform": "integer",
+          "constraints": {},
+          "_comment": "Plain integer. The portal applies a range check whose limits are not known."
+        }
+      ]
+    },
+    "new_account_form": {
+      "_comment": "Request New Account modal (form name accountForm), opened from the Customer Account field. Used only when no search candidate fits. Its Submit sends an account request to GitHub: never click it without the partner's explicit confirmation for that deal, and never in a test run.",
+      "captured": true,
+      "fields": [
+        {
+          "label": "GitHub Account Executive",
+          "required": false,
+          "control": "text",
+          "options": [],
+          "constraints": {},
+          "source": "",
+          "default": "",
+          "_comment": "Optional. Leave blank unless the partner knows the GitHub account executive."
+        },
+        {
+          "label": "Company Name",
+          "required": true,
+          "control": "text",
+          "options": [],
+          "constraints": {
+            "maxlength": 255
+          },
+          "source": "customer_company"
+        },
+        {
+          "label": "Address",
+          "required": true,
+          "control": "text",
+          "options": [],
+          "constraints": {
+            "maxlength": 255
+          },
+          "source": "customer_address"
+        },
+        {
+          "label": "City",
+          "required": true,
+          "control": "text",
+          "options": [],
+          "constraints": {
+            "maxlength": 255
+          },
+          "source": "customer_city"
+        },
+        {
+          "label": "Country",
+          "required": true,
+          "control": "search_select",
+          "options": [],
+          "constraints": {},
+          "source": "customer_country",
+          "match": "search",
+          "_comment": "Searchable select; options not captured yet. Type the country name and select only an exact match, else ask the partner."
+        },
+        {
+          "label": "Industry",
+          "required": true,
+          "control": "select",
+          "options": [
+            "Please Select...",
+            "Agriculture & Mining",
+            "Business Services",
+            "Computer & Electronics",
+            "Consumer Services",
+            "Education",
+            "Energy & Utilities",
+            "Financial Services",
+            "Food & Beverage",
+            "Government",
+            "Healthcare",
+            "Manufacturing",
+            "Media & Entertainment",
+            "Not for Profit",
+            "Other",
+            "Real State & Construction",
+            "Retail",
+            "Software & Internet",
+            "Telecommunications",
+            "Transportation & Storage",
+            "Travel; Recreation; and Leisure",
+            "Wholesale & Distribution"
+          ],
+          "constraints": {},
+          "source": "customer_industry",
+          "value_map": {
+            "Agriculture": "Agriculture & Mining",
+            "Apparel": "Retail",
+            "Banking": "Financial Services",
+            "Biotechnology": "Healthcare",
+            "Chemicals": "Manufacturing",
+            "Communications": "Telecommunications",
+            "Construction": "Real State & Construction",
+            "Consulting": "Business Services",
+            "Education": "Education",
+            "Electronics": "Computer & Electronics",
+            "Energy": "Energy & Utilities",
+            "Engineering": "Business Services",
+            "Entertainment": "Media & Entertainment",
+            "Environmental": "Energy & Utilities",
+            "Finance": "Financial Services",
+            "Food & Beverage": "Food & Beverage",
+            "Government": "Government",
+            "Healthcare": "Healthcare",
+            "Hospitality": "Travel; Recreation; and Leisure",
+            "Insurance": "Financial Services",
+            "Machinery": "Manufacturing",
+            "Manufacturing": "Manufacturing",
+            "Media": "Media & Entertainment",
+            "Not For Profit": "Not for Profit",
+            "Other": "Other",
+            "Recreation": "Travel; Recreation; and Leisure",
+            "Retail": "Retail",
+            "Shipping": "Transportation & Storage",
+            "Technology": "Software & Internet",
+            "Telecommunications": "Telecommunications",
+            "Transportation": "Transportation & Storage",
+            "Utilities": "Energy & Utilities",
+            "AIRLINES_AVIATION": "Transportation & Storage",
+            "LOGISTICS_AND_SUPPLY_CHAIN": "Transportation & Storage",
+            "HOSPITALITY": "Travel; Recreation; and Leisure",
+            "LEISURE_TRAVEL_TOURISM": "Travel; Recreation; and Leisure",
+            "RETAIL": "Retail",
+            "COMPUTER_SOFTWARE": "Software & Internet",
+            "INFORMATION_TECHNOLOGY_AND_SERVICES": "Software & Internet",
+            "INTERNET": "Software & Internet",
+            "FOOD_BEVERAGES": "Food & Beverage",
+            "FOOD_PRODUCTION": "Food & Beverage",
+            "RESTAURANTS": "Food & Beverage",
+            "FINANCIAL_SERVICES": "Financial Services",
+            "BANKING": "Financial Services",
+            "INSURANCE": "Financial Services",
+            "HOSPITAL_HEALTH_CARE": "Healthcare",
+            "HIGHER_EDUCATION": "Education",
+            "EDUCATION_MANAGEMENT": "Education",
+            "GOVERNMENT_ADMINISTRATION": "Government",
+            "TELECOMMUNICATIONS": "Telecommunications",
+            "MACHINERY": "Manufacturing",
+            "CONSUMER_SERVICES": "Consumer Services",
+            "MANAGEMENT_CONSULTING": "Business Services",
+            "Food Production": "Food & Beverage",
+            "Computer Software": "Software & Internet",
+            "Information Technology & Services": "Software & Internet",
+            "Hospital & Health Care": "Healthcare"
+          },
+          "default": "",
+          "_comment": "Map your CRM industry values to these options; unmapped values block the request until you add them to value_map."
+        },
+        {
+          "label": "Head Count",
+          "required": true,
+          "control": "number",
+          "options": [],
+          "constraints": {
+            "maxlength": 6
+          },
+          "source": "customer_headcount",
           "transform": "integer"
+        },
+        {
+          "label": "Business Website",
+          "required": true,
+          "control": "text",
+          "options": [],
+          "constraints": {
+            "maxlength": 255
+          },
+          "source": "customer_domain"
         }
       ]
     }
