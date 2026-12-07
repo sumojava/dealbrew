@@ -1,6 +1,6 @@
 # dealbrew
 
-> **Disclosure:** dealbrew is not from GitHub or Unifyr, and neither company endorses or supports it. It is a personal project from sumojava, used to make the partner side of deal registration easier. If partners had an open MCP server, or a CRM-to-CRM connection such as Crossbeam feeding the portal, this tool would be redundant.
+> **Disclosure:** dealbrew is not from GitHub or Unifyr, and neither company endorses or supports it. It is a personal project from sumojava, used to make the partner side of deal registration easier. If partners had an open MCP server, or a CRM connection such as Crossbeam feeding the portal, this tool would be redundant.
 
 dealbrew is a GitHub Copilot skill for GitHub services partners. It reads your deals from a CSV export, HubSpot, or Salesforce, picks out the ones that belong to GitHub, and fills the Services deal registration form in the GitHub partner portal (Unifyr, `https://portal.github.partners/`) in a browser, using Playwright. It fills the form and stops; you click Save as Draft or Submit Deal yourself.
 
@@ -8,12 +8,12 @@ dealbrew is a GitHub Copilot skill for GitHub services partners. It reads your d
 
 1. **Reads deals** from one of three sources:
    - **CSV:** export a report from your CRM and drop the file into the Copilot app. dealbrew cleans it (blank rows, duplicates, missing IDs, stray spaces, amount and date formats) and shows you what it changed.
-   - **Salesforce or HubSpot:** a read-only connection using a token you set in your own shell.
+   - **Salesforce or HubSpot:** a connection that only reads, using a token you set in your own shell.
    - **One deal from a link:** paste a Salesforce Opportunity link or a HubSpot deal link.
 2. **Filters to your milestone:** the CRM stage or stages that mean a deal is ready to register. You choose this for your own process.
 3. **Flags GitHub deals:** each deal is marked `register`, `review`, or `skip`, with a reason (see below).
 4. **Previews every Unifyr form field** for each deal, and blocks a deal that is missing a required value.
-5. **Looks up each customer account** in the portal, in one read-only batch, and shows which deals match an existing GitHub account and which need a new account request.
+5. **Looks up each customer account** in the portal, in one batch that only reads, and shows which deals match an existing GitHub account and which need a new account request.
 6. **Fills the form** in a browser window where you have signed in yourself, then hands the final click to you. dealbrew confirms the result in your deal list and records it in a local ledger.
 
 ## Install
@@ -63,21 +63,21 @@ The first run is a short interview, one question at a time: where your deals liv
 Most partners sell for several vendors, so dealbrew checks each deal in this order (configurable in `github_filter` in `config.json`):
 
 1. **Vendor field:** if your CRM has a vendor field and it says GitHub, the deal is `register`. Any other vendor is `skip`.
-2. **GitHub terms:** if the vendor is blank and the deal name, description, or products mention GitHub-specific terms (GitHub, GHAS, GHEC, GitHub Copilot, GitHub Actions, Advanced Security, Enterprise Cloud), the deal is `review`. You decide.
+2. **GitHub terms:** if the vendor is blank and the deal name, description, or products mention terms specific to GitHub (GitHub, GHAS, GHEC, GitHub Copilot, GitHub Actions, Advanced Security, Enterprise Cloud), the deal is `review`. You decide.
 3. **Otherwise** the deal is `skip`.
 
 A bare "Copilot" or "Actions" alone does not count, so "Microsoft 365 Copilot" is not flagged. If every deal in your source is a GitHub deal, set `github_filter.enabled` to `false`.
 
 ## How it finds the customer account
 
-If the customer's account is already in GitHub's CRM, the portal's account search finds it, but the search matches the saved name exactly as typed and capitalization is unreliable. Before filling any form, dealbrew runs a read-only batch lookup for every deal, trying in order: the company name, the name in UPPERCASE, the name without legal suffixes (Inc, LLC, Ltd, GmbH, Corp), that in UPPERCASE, the name without punctuation, that in UPPERCASE, its first two words, then the website domain. It shows one table: deals with an existing account, deals where you pick one of several candidates, and deals that need a new account. For those, it fills the portal's Request New Account form from your CRM's account fields (address, city, country, industry, head count, website); GitHub then sees the account as pending. Search results are real GitHub customer accounts; dealbrew shows only each deal's candidates and saves only the one you chose.
+If the customer's account is already in GitHub's CRM, the portal's account search finds it, but the search matches the saved name exactly as typed and capitalization is unreliable. Before filling any form, dealbrew runs a batch lookup that only reads for every deal, trying in order: the company name, the name in UPPERCASE, the name without legal suffixes (Inc, LLC, Ltd, GmbH, Corp), that in UPPERCASE, the name without punctuation, that in UPPERCASE, its first two words, then the website domain. It shows one table: deals with an existing account, deals where you pick one of several candidates, and deals that need a new account. For those, it fills the portal's Request New Account form from your CRM's account fields (address, city, country, industry, head count, website); GitHub then sees the account as pending. Search results are real GitHub customer accounts; dealbrew shows only each deal's candidates and saves only the one you chose.
 
 ## Safety
 
 - **You sign in.** dealbrew never asks for, types, or stores passwords, MFA codes, cookies, or session tokens. CRM tokens come only from environment variables.
 - **Dry run first.** Nothing is filled until you approve the preview of every form field.
-- **You click the final button.** The default `submit_mode` is `handoff`: dealbrew fills the form and stops, and you click Save as Draft or Submit Deal. A submitted deal goes straight to GitHub's live registration queue. Opt-in modes: `draft` and `submit` (dealbrew clicks after you confirm each deal) and `cancel` (fill, then Cancel; for demos and tests). A Request New Account submission also goes to GitHub and follows the same rule.
-- **Read-only CRM access.** dealbrew never changes CRM records.
+- **You click the final button.** The default `submit_mode` is `handoff`: dealbrew fills the form and stops, and you click Save as Draft or Submit Deal. A submitted deal goes straight to GitHub's live registration queue. Optional modes: `draft` and `submit` (dealbrew clicks after you confirm each deal) and `cancel` (fill, then Cancel; for demos and tests). A Request New Account submission also goes to GitHub and follows the same rule.
+- **CRM access only reads.** dealbrew never changes CRM records.
 - **Local files stay local.** Config, ledger, and run files live in `~/.dealbrew/`, never in a repository.
 
 ## Setup by source
@@ -97,13 +97,13 @@ The first run walks you through setup. In short:
 The rest of `.github/skills/dealbrew/` is optional. `SKILL.md` does not need it.
 
 - `scripts/`: Python 3.9+ helpers that do the same steps from the command line (`extract_deals.py`, `clean_csv.py`, `form_map.py`, `ledger.py`, `setup_check.py`). They use the full config format in `config.example.json`.
-- `examples/`: a deliberately messy CRM export, example configs for CSV, HubSpot, and Salesforce, and copy-paste prompts.
-- `test-data/`: fictional seed data (26 companies, each with one services deal, contact, and account address) for a Salesforce Developer Edition org or a HubSpot test account. 7 are GitHub deals at the demo milestone (Negotiation or Closed Won), mixed with AWS, Microsoft, and blank-vendor deals. To demo the existing-account path, rename one or two seeded test accounts in your own CRM to a test account that already exists in your portal; the rest go to Request New Account. Never load seed data into a production org.
+- `examples/`: a deliberately messy CRM export, example configs for CSV, HubSpot, and Salesforce, and prompts you can copy.
+- `test-data/`: fictional seed data (26 companies, each with one services deal, contact, and account address) for a Salesforce Developer Edition org or a HubSpot test account. 7 are GitHub deals at the demo milestone (Negotiation or Closed Won), mixed with AWS, Microsoft, and deals with no vendor. To demo the path that finds an existing account, rename one or two seeded test accounts in your own CRM to a test account that already exists in your portal; the rest go to Request New Account. Never load seed data into a production org.
 - `API.md`: endpoint notes for building your own integration.
 
 ## Planned: Slack
 
-A headless option is planned, where you paste a CRM link or write "deal reg this" in a Slack channel. It would reuse the single-deal flow. It is not built yet.
+A headless option is planned, where you paste a CRM link or write "deal reg this" in a Slack channel. It would reuse the flow for one deal. It is not built yet.
 
 ## API reference
 
