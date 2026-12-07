@@ -6,6 +6,8 @@ license: MIT
 
 # dealbrew: register GitHub deals in Unifyr
 
+> **Disclosure:** dealbrew is not from GitHub or Unifyr, and neither company endorses or supports it. It is a personal project from sumojava, used to make the partner side of deal registration easier. If partners had an open MCP server or an official deal-registration integration, this tool would be redundant.
+
 This skill registers a partner's GitHub services deals in GitHub's partner portal. It reads deals from a CSV, HubSpot, or Salesforce, keeps the ones at the partner's milestone that belong to GitHub, shows every form value for review, fills the Services deal form in a browser, and stops so the partner can click Save as Draft or Submit Deal themselves.
 
 This file is self-contained. Everything you need is below: the procedure first, then reference sections (form spec, account search, CRM endpoints, CSV rules, config, ledger). Optional helper scripts exist in the source repository (see "Optional helper scripts"), but nothing here requires them.
