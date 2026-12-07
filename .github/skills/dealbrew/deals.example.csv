@@ -1,0 +1,7 @@
+id,deal_name,company,domain,contact_first_name,contact_last_name,contact_email,country,amount,currency,close_date,deal_type,description,stage,partner_rep_name,partner_rep_email,vendor
+D-1001,Example Corp - GitHub Copilot rollout,Example Corp,example.com,Pat,Doe,pat.doe@example.com,United States,"$45,000",USD,2027-03-31,Services,Copilot enablement workshops,Proposal,Alex Partner,alex@partner.example,GitHub
+D-1002,Sample Industries - GHAS adoption,Sample Industries,,Sam,Lee,sam.lee@sample.example,Canada,30000,USD,2027-04-15,Services,Advanced Security rollout,Discovery,Alex Partner,alex@partner.example,
+D-1003,Demo Labs - Migration,Demo Labs,,Jo,Kim,jo.kim@demolabs.example,United Kingdom,,USD,2027-05-01,Services,Legacy source control to GitHub migration,Proposal,Alex Partner,alex@partner.example,GitHub
+D-1004,Placeholder Group - Code security,Placeholder Group,placeholder.example,Lee,Park,lee.park@placeholder.example,United States,60000,USD,2027-02-28,Services,GHAS code scanning rollout,Proposal,Alex Partner,alex@partner.example,
+D-1005,Acme Example - Copilot rollout,Acme Example,acme.example,Kai,Ono,kai.ono@acme.example,Japan,80000,USD,2027-03-15,Services,Microsoft 365 Copilot rollout,Proposal,Alex Partner,alex@partner.example,Microsoft
+D-1006,Widget Example - Copilot pilot,Widget Example,widget.example,Ana,Ruiz,ana.ruiz@widget.example,Mexico,25000,USD,2027-03-20,Services,Copilot pilot and Actions workflows,Proposal,Alex Partner,alex@partner.example,

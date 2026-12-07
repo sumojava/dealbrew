@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Seed test data: access to Opportunity.Vendor__c and Opportunity.Seats__c.</description>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Opportunity.Vendor__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <fieldPermissions>
+        <editable>true</editable>
+        <field>Opportunity.Seats__c</field>
+        <readable>true</readable>
+    </fieldPermissions>
+    <hasActivationRequired>false</hasActivationRequired>
+    <label>Unifyr Seed Data</label>
+</PermissionSet>

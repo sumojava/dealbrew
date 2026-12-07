@@ -1,0 +1,204 @@
+{
+  "records": [
+    {
+      "attributes": {
+        "type": "OpportunityContactRole",
+        "referenceId": "OcrRef1"
+      },
+      "OpportunityId": "@OppRef1",
+      "ContactId": "@ConRef1",
+      "Role": "Decision Maker",
+      "IsPrimary": true
+    },
+    {
+      "attributes": {
+        "type": "OpportunityContactRole",
+        "referenceId": "OcrRef2"
+      },
+      "OpportunityId": "@OppRef2",
+      "ContactId": "@ConRef2",
+      "Role": "Decision Maker",
+      "IsPrimary": true
+    },
+    {
+      "attributes": {
+        "type": "OpportunityContactRole",
+        "referenceId": "OcrRef3"
+      },
+      "OpportunityId": "@OppRef3",
+      "ContactId": "@ConRef3",
+      "Role": "Decision Maker",
+      "IsPrimary": true
+    },
+    {
+      "attributes": {
+        "type": "OpportunityContactRole",
+        "referenceId": "OcrRef4"
+      },
+      "OpportunityId": "@OppRef4",
+      "ContactId": "@ConRef4",
+      "Role": "Decision Maker",
+      "IsPrimary": true
+    },
+    {
+      "attributes": {
+        "type": "OpportunityContactRole",
+        "referenceId": "OcrRef5"
+      },
+      "OpportunityId": "@OppRef5",
+      "ContactId": "@ConRef5",
+      "Role": "Decision Maker",
+      "IsPrimary": true
+    },
+    {
+      "attributes": {
+        "type": "OpportunityContactRole",
+        "referenceId": "OcrRef6"
+      },
+      "OpportunityId": "@OppRef6",
+      "ContactId": "@ConRef6",
+      "Role": "Decision Maker",
+      "IsPrimary": true
+    },
+    {
+      "attributes": {
+        "type": "OpportunityContactRole",
+        "referenceId": "OcrRef7"
+      },
+      "OpportunityId": "@OppRef7",
+      "ContactId": "@ConRef7",
+      "Role": "Decision Maker",
+      "IsPrimary": true
+    },
+    {
+      "attributes": {
+        "type": "OpportunityContactRole",
+        "referenceId": "OcrRef8"
+      },
+      "OpportunityId": "@OppRef8",
+      "ContactId": "@ConRef8",
+      "Role": "Decision Maker",
+      "IsPrimary": true
+    },
+    {
+      "attributes": {
+        "type": "OpportunityContactRole",
+        "referenceId": "OcrRef9"
+      },
+      "OpportunityId": "@OppRef9",
+      "ContactId": "@ConRef9",
+      "Role": "Decision Maker",
+      "IsPrimary": true
+    },
+    {
+      "attributes": {
+        "type": "OpportunityContactRole",
+        "referenceId": "OcrRef10"
+      },
+      "OpportunityId": "@OppRef10",
+      "ContactId": "@ConRef10",
+      "Role": "Decision Maker",
+      "IsPrimary": true
+    },
+    {
+      "attributes": {
+        "type": "OpportunityContactRole",
+        "referenceId": "OcrRef11"
+      },
+      "OpportunityId": "@OppRef11",
+      "ContactId": "@ConRef11",
+      "Role": "Decision Maker",
+      "IsPrimary": true
+    },
+    {
+      "attributes": {
+        "type": "OpportunityContactRole",
+        "referenceId": "OcrRef12"
+      },
+      "OpportunityId": "@OppRef12",
+      "ContactId": "@ConRef12",
+      "Role": "Decision Maker",
+      "IsPrimary": true
+    },
+    {
+      "attributes": {
+        "type": "OpportunityContactRole",
+        "referenceId": "OcrRef13"
+      },
+      "OpportunityId": "@OppRef13",
+      "ContactId": "@ConRef13",
+      "Role": "Decision Maker",
+      "IsPrimary": true
+    },
+    {
+      "attributes": {
+        "type": "OpportunityContactRole",
+        "referenceId": "OcrRef14"
+      },
+      "OpportunityId": "@OppRef14",
+      "ContactId": "@ConRef14",
+      "Role": "Decision Maker",
+      "IsPrimary": true
+    },
+    {
+      "attributes": {
+        "type": "OpportunityContactRole",
+        "referenceId": "OcrRef15"
+      },
+      "OpportunityId": "@OppRef15",
+      "ContactId": "@ConRef15",
+      "Role": "Decision Maker",
+      "IsPrimary": true
+    },
+    {
+      "attributes": {
+        "type": "OpportunityContactRole",
+        "referenceId": "OcrRef16"
+      },
+      "OpportunityId": "@OppRef16",
+      "ContactId": "@ConRef16",
+      "Role": "Decision Maker",
+      "IsPrimary": true
+    },
+    {
+      "attributes": {
+        "type": "OpportunityContactRole",
+        "referenceId": "OcrRef17"
+      },
+      "OpportunityId": "@OppRef17",
+      "ContactId": "@ConRef17",
+      "Role": "Decision Maker",
+      "IsPrimary": true
+    },
+    {
+      "attributes": {
+        "type": "OpportunityContactRole",
+        "referenceId": "OcrRef18"
+      },
+      "OpportunityId": "@OppRef18",
+      "ContactId": "@ConRef18",
+      "Role": "Decision Maker",
+      "IsPrimary": true
+    },
+    {
+      "attributes": {
+        "type": "OpportunityContactRole",
+        "referenceId": "OcrRef19"
+      },
+      "OpportunityId": "@OppRef19",
+      "ContactId": "@ConRef19",
+      "Role": "Decision Maker",
+      "IsPrimary": true
+    },
+    {
+      "attributes": {
+        "type": "OpportunityContactRole",
+        "referenceId": "OcrRef20"
+      },
+      "OpportunityId": "@OppRef20",
+      "ContactId": "@ConRef20",
+      "Role": "Decision Maker",
+      "IsPrimary": true
+    }
+  ]
+}

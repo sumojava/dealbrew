@@ -1,0 +1,244 @@
+{
+  "records": [
+    {
+      "attributes": {
+        "type": "Contact",
+        "referenceId": "ConRef1"
+      },
+      "AccountId": "@AccRef1",
+      "FirstName": "Avery",
+      "LastName": "Ashford",
+      "Title": "VP Engineering",
+      "Email": "avery.ashford@sumojava-espresso.example",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Contact",
+        "referenceId": "ConRef2"
+      },
+      "AccountId": "@AccRef2",
+      "FirstName": "Blair",
+      "LastName": "Brightwater",
+      "Title": "CISO",
+      "Email": "blair.brightwater@gesha-ridge-roasters.example",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Contact",
+        "referenceId": "ConRef3"
+      },
+      "AccountId": "@AccRef3",
+      "FirstName": "Casey",
+      "LastName": "Calloway",
+      "Title": "Director of Platform Engineering",
+      "Email": "casey.calloway@yirgacheffe-lane-coffee.example",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Contact",
+        "referenceId": "ConRef4"
+      },
+      "AccountId": "@AccRef4",
+      "FirstName": "Devon",
+      "LastName": "Dunmore",
+      "Title": "Head of DevOps",
+      "Email": "devon.dunmore@pink-bourbon-collective.example",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Contact",
+        "referenceId": "ConRef5"
+      },
+      "AccountId": "@AccRef5",
+      "FirstName": "Emery",
+      "LastName": "Ellery",
+      "Title": "CTO",
+      "Email": "emery.ellery@sidamo-sunrise-beans.example",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Contact",
+        "referenceId": "ConRef6"
+      },
+      "AccountId": "@AccRef6",
+      "FirstName": "Finley",
+      "LastName": "Fairbanks",
+      "Title": "Engineering Manager",
+      "Email": "finley.fairbanks@pacamara-pour-co.example",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Contact",
+        "referenceId": "ConRef7"
+      },
+      "AccountId": "@AccRef7",
+      "FirstName": "Harper",
+      "LastName": "Greyson",
+      "Title": "Director of IT",
+      "Email": "harper.greyson@huila-highlands-trading.example",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Contact",
+        "referenceId": "ConRef8"
+      },
+      "AccountId": "@AccRef8",
+      "FirstName": "Indigo",
+      "LastName": "Hollis",
+      "Title": "Principal Architect",
+      "Email": "indigo.hollis@sumojava-cortado-corner.example",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Contact",
+        "referenceId": "ConRef9"
+      },
+      "AccountId": "@AccRef9",
+      "FirstName": "Jules",
+      "LastName": "Ivers",
+      "Title": "VP Technology",
+      "Email": "jules.ivers@typica-terrace-coffee.example",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Contact",
+        "referenceId": "ConRef10"
+      },
+      "AccountId": "@AccRef10",
+      "FirstName": "Kendall",
+      "LastName": "Jessup",
+      "Title": "Head of Security",
+      "Email": "kendall.jessup@caturra-cove-roastery.example",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Contact",
+        "referenceId": "ConRef11"
+      },
+      "AccountId": "@AccRef11",
+      "FirstName": "Logan",
+      "LastName": "Kittredge",
+      "Title": "VP Engineering",
+      "Email": "logan.kittredge@nyeri-peaberry-supply.example",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Contact",
+        "referenceId": "ConRef12"
+      },
+      "AccountId": "@AccRef12",
+      "FirstName": "Morgan",
+      "LastName": "Lockhart",
+      "Title": "CISO",
+      "Email": "morgan.lockhart@burr-grinder-guild.example",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Contact",
+        "referenceId": "ConRef13"
+      },
+      "AccountId": "@AccRef13",
+      "FirstName": "Noel",
+      "LastName": "Merriweather",
+      "Title": "Director of Platform Engineering",
+      "Email": "noel.merriweather@gooseneck-kettle-labs.example",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Contact",
+        "referenceId": "ConRef14"
+      },
+      "AccountId": "@AccRef14",
+      "FirstName": "Oakley",
+      "LastName": "Northcott",
+      "Title": "Head of DevOps",
+      "Email": "oakley.northcott@cold-brew-cooperative.example",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Contact",
+        "referenceId": "ConRef15"
+      },
+      "AccountId": "@AccRef15",
+      "FirstName": "Parker",
+      "LastName": "Oakhurst",
+      "Title": "CTO",
+      "Email": "parker.oakhurst@natural-process-partners.example",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Contact",
+        "referenceId": "ConRef16"
+      },
+      "AccountId": "@AccRef16",
+      "FirstName": "Quinn",
+      "LastName": "Pemberton",
+      "Title": "Engineering Manager",
+      "Email": "quinn.pemberton@anaerobic-ferment-co.example",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Contact",
+        "referenceId": "ConRef17"
+      },
+      "AccountId": "@AccRef17",
+      "FirstName": "Reese",
+      "LastName": "Quimby",
+      "Title": "Director of IT",
+      "Email": "reese.quimby@sumojava-cupping-lab.example",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Contact",
+        "referenceId": "ConRef18"
+      },
+      "AccountId": "@AccRef18",
+      "FirstName": "Sage",
+      "LastName": "Rutherford",
+      "Title": "Principal Architect",
+      "Email": "sage.rutherford@cascara-collective.example",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Contact",
+        "referenceId": "ConRef19"
+      },
+      "AccountId": "@AccRef19",
+      "FirstName": "Tatum",
+      "LastName": "Stanwick",
+      "Title": "VP Technology",
+      "Email": "tatum.stanwick@pour-over-parlor.example",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Contact",
+        "referenceId": "ConRef20"
+      },
+      "AccountId": "@AccRef20",
+      "FirstName": "Winter",
+      "LastName": "Thistlewood",
+      "Title": "Head of Security",
+      "Email": "winter.thistlewood@honey-process-house.example",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    }
+  ]
+}

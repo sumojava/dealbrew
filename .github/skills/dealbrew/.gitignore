@@ -1,0 +1,4 @@
+config.json
+out/
+.env
+__pycache__/

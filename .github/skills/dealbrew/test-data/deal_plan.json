@@ -1,0 +1,245 @@
+{
+  "_comment": "Shared by the Salesforce and HubSpot seeds. Deal i uses stage STAGES[i % 7]. Blank vendor exercises the review/skip rules. Each deal has one fictional contact (email is first.last@<company domain>) and a seat count for the Unifyr form.",
+  "deals": [
+    {
+      "vendor": "AWS",
+      "area": "AWS Cloud Migration",
+      "summary": "AWS cloud migration: landing zone, workload moves, and IAM guardrails.",
+      "close_date": "2027-01-15",
+      "contact": {
+        "first": "Avery",
+        "last": "Ashford",
+        "title": "VP Engineering"
+      },
+      "seats": 150
+    },
+    {
+      "vendor": "Microsoft",
+      "area": "Azure Landing Zone",
+      "summary": "Azure landing zone: subscriptions, policy, and network baseline.",
+      "close_date": "2027-02-15",
+      "contact": {
+        "first": "Blair",
+        "last": "Brightwater",
+        "title": "CISO"
+      },
+      "seats": 400
+    },
+    {
+      "vendor": "",
+      "area": "Copilot Enablement",
+      "summary": "Copilot enablement: pilot design, rollout plan, and developer training.",
+      "close_date": "2027-03-15",
+      "contact": {
+        "first": "Casey",
+        "last": "Calloway",
+        "title": "Director of Platform Engineering"
+      },
+      "seats": 75
+    },
+    {
+      "vendor": "GitHub",
+      "area": "GHAS Rollout",
+      "summary": "GitHub Advanced Security rollout: code scanning, secret scanning, and Dependabot.",
+      "close_date": "2026-11-30",
+      "contact": {
+        "first": "Devon",
+        "last": "Dunmore",
+        "title": "Head of DevOps"
+      },
+      "seats": 250
+    },
+    {
+      "vendor": "AWS",
+      "area": "EKS Platform Build",
+      "summary": "Amazon EKS platform build: cluster baseline, GitOps delivery, and runtime security.",
+      "close_date": "2027-01-15",
+      "contact": {
+        "first": "Emery",
+        "last": "Ellery",
+        "title": "CTO"
+      },
+      "seats": 600
+    },
+    {
+      "vendor": "Microsoft",
+      "area": "Microsoft Defender Rollout",
+      "summary": "Microsoft Defender for Cloud rollout: posture management and workload protection.",
+      "close_date": "2026-03-13",
+      "contact": {
+        "first": "Finley",
+        "last": "Fairbanks",
+        "title": "Engineering Manager"
+      },
+      "seats": 120
+    },
+    {
+      "vendor": "",
+      "area": "GHEC Onboarding",
+      "summary": "GitHub Enterprise Cloud onboarding: enterprise account setup, SSO, and policies.",
+      "close_date": "2026-05-22",
+      "contact": {
+        "first": "Harper",
+        "last": "Greyson",
+        "title": "Director of IT"
+      },
+      "seats": 90
+    },
+    {
+      "vendor": "",
+      "area": "Actions Modernization",
+      "summary": "CI/CD modernization: reusable workflows, runner strategy, and deployment gates.",
+      "close_date": "2027-04-15",
+      "contact": {
+        "first": "Indigo",
+        "last": "Hollis",
+        "title": "Principal Architect"
+      },
+      "seats": 300
+    },
+    {
+      "vendor": "AWS",
+      "area": "AWS Security Hub Rollout",
+      "summary": "AWS Security Hub rollout: findings aggregation and automated remediation.",
+      "close_date": "2027-01-15",
+      "contact": {
+        "first": "Jules",
+        "last": "Ivers",
+        "title": "VP Technology"
+      },
+      "seats": 1000
+    },
+    {
+      "vendor": "Microsoft",
+      "area": "Microsoft 365 Copilot Rollout",
+      "summary": "Microsoft 365 Copilot rollout: readiness, licensing, and adoption.",
+      "close_date": "2027-02-15",
+      "contact": {
+        "first": "Kendall",
+        "last": "Jessup",
+        "title": "Head of Security"
+      },
+      "seats": 200
+    },
+    {
+      "vendor": "",
+      "area": "Platform Engineering",
+      "summary": "GitHub platform engineering: golden-path templates, governance, and inner source.",
+      "close_date": "2026-11-16",
+      "contact": {
+        "first": "Logan",
+        "last": "Kittredge",
+        "title": "VP Engineering"
+      },
+      "seats": 500
+    },
+    {
+      "vendor": "GitHub",
+      "area": "GitHub Migration",
+      "summary": "Azure DevOps to GitHub Enterprise Cloud migration: repositories, pipelines, and access.",
+      "close_date": "2027-04-15",
+      "contact": {
+        "first": "Morgan",
+        "last": "Lockhart",
+        "title": "CISO"
+      },
+      "seats": 60
+    },
+    {
+      "vendor": "AWS",
+      "area": "AWS DevSecOps Pipeline",
+      "summary": "AWS DevSecOps pipeline: build, scan, and deploy stages with policy checks.",
+      "close_date": "2026-07-17",
+      "contact": {
+        "first": "Noel",
+        "last": "Merriweather",
+        "title": "Director of Platform Engineering"
+      },
+      "seats": 350
+    },
+    {
+      "vendor": "Microsoft",
+      "area": "Azure DevOps Pipelines",
+      "summary": "Azure DevOps Pipelines modernization: YAML pipelines and environment approvals.",
+      "close_date": "2026-09-25",
+      "contact": {
+        "first": "Oakley",
+        "last": "Northcott",
+        "title": "Head of DevOps"
+      },
+      "seats": 800
+    },
+    {
+      "vendor": "",
+      "area": "DevSecOps Assessment",
+      "summary": "Secure SDLC assessment and roadmap.",
+      "close_date": "2027-03-15",
+      "contact": {
+        "first": "Parker",
+        "last": "Oakhurst",
+        "title": "CTO"
+      },
+      "seats": 180
+    },
+    {
+      "vendor": "",
+      "area": "Code Scanning Rollout",
+      "summary": "GHAS code scanning and secret scanning rollout across all repositories.",
+      "close_date": "2027-04-15",
+      "contact": {
+        "first": "Quinn",
+        "last": "Pemberton",
+        "title": "Engineering Manager"
+      },
+      "seats": 100
+    },
+    {
+      "vendor": "GitHub",
+      "area": "GitHub Copilot Enablement",
+      "summary": "GitHub Copilot enablement: pilot design, rollout plan, and developer training.",
+      "close_date": "2027-01-15",
+      "contact": {
+        "first": "Reese",
+        "last": "Quimby",
+        "title": "Director of IT"
+      },
+      "seats": 450
+    },
+    {
+      "vendor": "AWS",
+      "area": "AWS Landing Zone",
+      "summary": "AWS landing zone: multi-account structure, guardrails, and logging.",
+      "close_date": "2027-02-15",
+      "contact": {
+        "first": "Sage",
+        "last": "Rutherford",
+        "title": "Principal Architect"
+      },
+      "seats": 220
+    },
+    {
+      "vendor": "Microsoft",
+      "area": "Entra ID Hardening",
+      "summary": "Microsoft Entra ID hardening: conditional access and privileged identity.",
+      "close_date": "2027-03-15",
+      "contact": {
+        "first": "Tatum",
+        "last": "Stanwick",
+        "title": "VP Technology"
+      },
+      "seats": 700
+    },
+    {
+      "vendor": "",
+      "area": "GitHub Migration",
+      "summary": "Migration from a legacy on-prem source control platform to GitHub Enterprise Cloud.",
+      "close_date": "2026-11-06",
+      "contact": {
+        "first": "Winter",
+        "last": "Thistlewood",
+        "title": "Head of Security"
+      },
+      "seats": 130
+    }
+  ]
+}

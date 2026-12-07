@@ -1,0 +1,8 @@
+config.json
+.env
+out/
+__pycache__/
+*.pyc
+.DS_Store
+.sfdx/
+.sf/

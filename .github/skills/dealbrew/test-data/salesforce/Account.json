@@ -1,0 +1,204 @@
+{
+  "records": [
+    {
+      "attributes": {
+        "type": "Account",
+        "referenceId": "AccRef1"
+      },
+      "Name": "SumoJava Espresso",
+      "Website": "https://sumojava-espresso.example",
+      "BillingCountry": "Japan",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Account",
+        "referenceId": "AccRef2"
+      },
+      "Name": "Gesha Ridge Roasters",
+      "Website": "https://gesha-ridge-roasters.example",
+      "BillingCountry": "Panama",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Account",
+        "referenceId": "AccRef3"
+      },
+      "Name": "Yirgacheffe Lane Coffee",
+      "Website": "https://yirgacheffe-lane-coffee.example",
+      "BillingCountry": "Ethiopia",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Account",
+        "referenceId": "AccRef4"
+      },
+      "Name": "Pink Bourbon Collective",
+      "Website": "https://pink-bourbon-collective.example",
+      "BillingCountry": "Colombia",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Account",
+        "referenceId": "AccRef5"
+      },
+      "Name": "Sidamo Sunrise Beans",
+      "Website": "https://sidamo-sunrise-beans.example",
+      "BillingCountry": "Ethiopia",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Account",
+        "referenceId": "AccRef6"
+      },
+      "Name": "Pacamara Pour Co",
+      "Website": "https://pacamara-pour-co.example",
+      "BillingCountry": "El Salvador",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Account",
+        "referenceId": "AccRef7"
+      },
+      "Name": "Huila Highlands Trading",
+      "Website": "https://huila-highlands-trading.example",
+      "BillingCountry": "Colombia",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Account",
+        "referenceId": "AccRef8"
+      },
+      "Name": "SumoJava Cortado Corner",
+      "Website": "https://sumojava-cortado-corner.example",
+      "BillingCountry": "United States",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Account",
+        "referenceId": "AccRef9"
+      },
+      "Name": "Typica Terrace Coffee",
+      "Website": "https://typica-terrace-coffee.example",
+      "BillingCountry": "Peru",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Account",
+        "referenceId": "AccRef10"
+      },
+      "Name": "Caturra Cove Roastery",
+      "Website": "https://caturra-cove-roastery.example",
+      "BillingCountry": "Costa Rica",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Account",
+        "referenceId": "AccRef11"
+      },
+      "Name": "Nyeri Peaberry Supply",
+      "Website": "https://nyeri-peaberry-supply.example",
+      "BillingCountry": "Kenya",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Account",
+        "referenceId": "AccRef12"
+      },
+      "Name": "Burr Grinder Guild",
+      "Website": "https://burr-grinder-guild.example",
+      "BillingCountry": "Germany",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Account",
+        "referenceId": "AccRef13"
+      },
+      "Name": "Gooseneck Kettle Labs",
+      "Website": "https://gooseneck-kettle-labs.example",
+      "BillingCountry": "Japan",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Account",
+        "referenceId": "AccRef14"
+      },
+      "Name": "Cold Brew Cooperative",
+      "Website": "https://cold-brew-cooperative.example",
+      "BillingCountry": "United States",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Account",
+        "referenceId": "AccRef15"
+      },
+      "Name": "Natural Process Partners",
+      "Website": "https://natural-process-partners.example",
+      "BillingCountry": "Brazil",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Account",
+        "referenceId": "AccRef16"
+      },
+      "Name": "Anaerobic Ferment Co",
+      "Website": "https://anaerobic-ferment-co.example",
+      "BillingCountry": "Colombia",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Account",
+        "referenceId": "AccRef17"
+      },
+      "Name": "SumoJava Cupping Lab",
+      "Website": "https://sumojava-cupping-lab.example",
+      "BillingCountry": "United States",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Account",
+        "referenceId": "AccRef18"
+      },
+      "Name": "Cascara Collective",
+      "Website": "https://cascara-collective.example",
+      "BillingCountry": "Ecuador",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Account",
+        "referenceId": "AccRef19"
+      },
+      "Name": "Pour Over Parlor",
+      "Website": "https://pour-over-parlor.example",
+      "BillingCountry": "Japan",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Account",
+        "referenceId": "AccRef20"
+      },
+      "Name": "Honey Process House",
+      "Website": "https://honey-process-house.example",
+      "BillingCountry": "Costa Rica",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    }
+  ]
+}

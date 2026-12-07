@@ -1,0 +1,310 @@
+{
+  "source": "csv",
+  "milestone": {
+    "_comment": "Example only. Use the stage or stages that mean ready to register in your CRM.",
+    "field": "Stage",
+    "values": [
+      "Negotiation"
+    ]
+  },
+  "required_fields": [
+    "deal_name",
+    "customer_company",
+    "amount",
+    "close_date"
+  ],
+  "defaults": {
+    "currency": "USD",
+    "deal_type": "Services"
+  },
+  "ledger_path": "out/ledger.json",
+  "github_filter": {
+    "enabled": true,
+    "github_vendor_values": [
+      "GitHub"
+    ],
+    "github_terms": [
+      "GitHub Copilot",
+      "GitHub Actions",
+      "GitHub Advanced Security",
+      "GitHub Enterprise Cloud",
+      "GitHub",
+      "GHAS",
+      "GHEC",
+      "GHES",
+      "Advanced Security",
+      "Enterprise Cloud"
+    ],
+    "text_fields": [
+      "deal_name",
+      "description",
+      "products"
+    ]
+  },
+  "csv": {
+    "path": "out/clean.csv",
+    "id_column": "Opportunity ID"
+  },
+  "field_maps": {
+    "csv": {
+      "deal_name": "Opportunity Name",
+      "customer_company": "Account Name",
+      "customer_domain": "Website",
+      "customer_contact_first_name": "Contact First Name",
+      "customer_contact_last_name": "Contact Last Name",
+      "customer_contact_email": "Contact Email",
+      "customer_country": "Billing Country",
+      "amount": "Amount",
+      "currency": "Currency",
+      "close_date": "Close Date",
+      "deal_type": "",
+      "description": "Description",
+      "partner_rep_name": "Opportunity Owner",
+      "partner_rep_email": "Owner Email",
+      "vendor": "Vendor",
+      "products": "Products",
+      "customer_contact_title": "Contact Title",
+      "seats": "Seats"
+    }
+  },
+  "portal": {
+    "base_url": "https://portal.github.partners/",
+    "deal_type": "Services",
+    "registration_nav_labels": [
+      "Deal Registration",
+      "Register a Services deal"
+    ],
+    "services_deal_type_id": "8a9982098623b8c301862b004f6400e7",
+    "submit_mode": "draft",
+    "_submit_mode_comment": "draft clicks Save as Draft; submit clicks Submit Deal, which lands in GitHub's live deal-registration queue. Start with draft.",
+    "submit_button_label": "Submit Deal",
+    "draft_button_label": "Save as Draft",
+    "form": {
+      "_comment": "Captured from the partner Services Register Deal form. Labels and options are exact, including spacing. Re-run form_map.py diff on each portal visit; if it reports changes, stop and re-map.",
+      "captured": true,
+      "captured_on": "2026-12-04",
+      "fields": [
+        {
+          "label": "Partner Sales Rep",
+          "required": true,
+          "control": "select",
+          "options": [],
+          "source": "partner_rep_email",
+          "match": "option_contains",
+          "options_from_portal": true,
+          "_comment": "Options are your portal users shown as Name (email). The skill selects the one containing this email and asks you if none does."
+        },
+        {
+          "label": "Customer Account",
+          "required": true,
+          "control": "search_select",
+          "options": [],
+          "source": "customer_company",
+          "match": "search",
+          "_comment": "Search GitHub Account Database (SFDC). Select only on one confident match, else ask. Fallback: Request New Account (its sub-fields are captured the first time it is used)."
+        },
+        {
+          "label": "Customer Contact Email",
+          "required": true,
+          "control": "text",
+          "options": [],
+          "source": "customer_contact_email",
+          "transform": "lower"
+        },
+        {
+          "label": "Customer Contact Title",
+          "required": true,
+          "control": "text",
+          "options": [],
+          "source": "customer_contact_title"
+        },
+        {
+          "label": "Customer Contact First Name",
+          "required": true,
+          "control": "text",
+          "options": [],
+          "source": "customer_contact_first_name"
+        },
+        {
+          "label": "Customer Contact Last Name",
+          "required": true,
+          "control": "text",
+          "options": [],
+          "source": "customer_contact_last_name"
+        },
+        {
+          "label": "Deal Name",
+          "required": true,
+          "control": "text",
+          "options": [],
+          "source": "deal_name"
+        },
+        {
+          "label": "Did you use white-label offerings materials to support this deal?",
+          "required": true,
+          "control": "radio",
+          "options": [
+            "Yes",
+            "No"
+          ],
+          "default": "No"
+        },
+        {
+          "label": "Is this deal associated with an GitHub or Microsoft incentive, campaign, GTM program?",
+          "required": true,
+          "control": "select",
+          "options": [
+            "Please Select...",
+            "None",
+            "GitHub - Corporate Sprint",
+            "GitHub - MDF",
+            "GSI Roadshow",
+            "MSFT - AIP/AAP",
+            "MSFT - ECIF"
+          ],
+          "default": "None"
+        },
+        {
+          "label": "Estimated Services Value (USD)",
+          "required": true,
+          "control": "number",
+          "options": [],
+          "source": "amount",
+          "transform": "integer",
+          "require_currency": "USD"
+        },
+        {
+          "label": "Estimated PO Close Date",
+          "required": true,
+          "control": "date",
+          "options": [],
+          "source": "close_date",
+          "transform": "",
+          "_comment": "Input format not captured yet. Confirm it on the first fill, then set transform to date:<format>."
+        },
+        {
+          "label": "Agreement End Date",
+          "required": true,
+          "control": "date",
+          "options": [],
+          "source": "close_date",
+          "transform": "",
+          "offset_months": 12,
+          "_comment": "Per-partner rule: close date + offset_months, or set source to a mapped agreement_end_date field and remove offset_months."
+        },
+        {
+          "label": "Updates & Notes",
+          "required": false,
+          "control": "textarea",
+          "options": [],
+          "source": "description",
+          "_comment": "Any changes here will reflect back in GitHub's CRM."
+        },
+        {
+          "label": "GitHub Product(s)",
+          "required": true,
+          "control": "checkboxes",
+          "options": [
+            "GitHub Actions",
+            "GitHub Advanced Security",
+            "GitHub Advanced Security for Azure DevOps",
+            "GitHub Copilot",
+            "GitHub Enterprise Server",
+            "GitHub Enterprise Cloud",
+            "GitHub Enterprise-Managed User (EMU)"
+          ],
+          "multi": true,
+          "sources": [
+            "deal_name",
+            "description",
+            "products"
+          ],
+          "keyword_map": {
+            "advanced security for azure devops": "GitHub Advanced Security for Azure DevOps",
+            "ghazdo": "GitHub Advanced Security for Azure DevOps",
+            "ghas": "GitHub Advanced Security",
+            "advanced security": "GitHub Advanced Security",
+            "code scanning": "GitHub Advanced Security",
+            "secret scanning": "GitHub Advanced Security",
+            "github copilot": "GitHub Copilot",
+            "copilot business": "GitHub Copilot",
+            "copilot enterprise": "GitHub Copilot",
+            "github actions": "GitHub Actions",
+            "ghes": "GitHub Enterprise Server",
+            "enterprise server": "GitHub Enterprise Server",
+            "ghec": "GitHub Enterprise Cloud",
+            "enterprise cloud": "GitHub Enterprise Cloud",
+            "emu": "GitHub Enterprise-Managed User (EMU)",
+            "managed user": "GitHub Enterprise-Managed User (EMU)",
+            "managed users": "GitHub Enterprise-Managed User (EMU)"
+          },
+          "_comment": "Keywords found in deal name, description, and products. Bare Copilot is not mapped (Microsoft 365 Copilot is Microsoft). The partner confirms the result in the preview."
+        },
+        {
+          "label": "GitHub Services",
+          "required": true,
+          "control": "checkboxes",
+          "options": [
+            "Consulting Services/ Assessment",
+            "Enablement/ Training",
+            "Implementation (Adoption/Deploy)",
+            "Hackathons/ Workshops",
+            "Managed/ Hosted Services",
+            "Migration Services",
+            "POC/ Pilot",
+            "Workflow Consultation"
+          ],
+          "multi": true,
+          "sources": [
+            "deal_name",
+            "description",
+            "products"
+          ],
+          "keyword_map": {
+            "migration": "Migration Services",
+            "enablement": "Enablement/ Training",
+            "training": "Enablement/ Training",
+            "assessment": "Consulting Services/ Assessment",
+            "consulting": "Consulting Services/ Assessment",
+            "implementation": "Implementation (Adoption/Deploy)",
+            "rollout": "Implementation (Adoption/Deploy)",
+            "deployment": "Implementation (Adoption/Deploy)",
+            "adoption": "Implementation (Adoption/Deploy)",
+            "onboarding": "Implementation (Adoption/Deploy)",
+            "hackathon": "Hackathons/ Workshops",
+            "workshop": "Hackathons/ Workshops",
+            "workshops": "Hackathons/ Workshops",
+            "managed service": "Managed/ Hosted Services",
+            "managed services": "Managed/ Hosted Services",
+            "hosted": "Managed/ Hosted Services",
+            "poc": "POC/ Pilot",
+            "pilot": "POC/ Pilot",
+            "proof of concept": "POC/ Pilot",
+            "workflow": "Workflow Consultation",
+            "modernization": "Workflow Consultation"
+          }
+        },
+        {
+          "label": "Who's Invoice Paper will this be delivered on? (Service Motion)",
+          "required": true,
+          "control": "select",
+          "options": [
+            "Please Select...",
+            "Service on Partner Paper",
+            "Service on GH Paper"
+          ],
+          "default": "Service on Partner Paper"
+        },
+        {
+          "label": "# of Seats this services engagement will influence",
+          "required": true,
+          "control": "text",
+          "options": [],
+          "source": "seats",
+          "transform": "integer"
+        }
+      ]
+    }
+  },
+  "_comment": "Example for examples/messy_crm_export.csv after scripts/clean_csv.py. Column names are the export's headers."
+}

@@ -1,0 +1,277 @@
+{
+  "records": [
+    {
+      "attributes": {
+        "type": "Opportunity",
+        "referenceId": "OppRef1"
+      },
+      "Name": "SumoJava Espresso - Services - 2027 January - AWS Cloud Migration",
+      "AccountId": "@AccRef1",
+      "StageName": "Discovery",
+      "CloseDate": "2027-01-15",
+      "Amount": 170000,
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete. AWS cloud migration: landing zone, workload moves, and IAM guardrails.",
+      "Vendor__c": "AWS",
+      "Seats__c": 150
+    },
+    {
+      "attributes": {
+        "type": "Opportunity",
+        "referenceId": "OppRef2"
+      },
+      "Name": "Gesha Ridge Roasters - Services - 2027 February - Azure Landing Zone",
+      "AccountId": "@AccRef2",
+      "StageName": "Qualification",
+      "CloseDate": "2027-02-15",
+      "Amount": 425000,
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete. Azure landing zone: subscriptions, policy, and network baseline.",
+      "Vendor__c": "Microsoft",
+      "Seats__c": 400
+    },
+    {
+      "attributes": {
+        "type": "Opportunity",
+        "referenceId": "OppRef3"
+      },
+      "Name": "Yirgacheffe Lane Coffee - Services - 2027 March - Copilot Enablement",
+      "AccountId": "@AccRef3",
+      "StageName": "Technical Validation",
+      "CloseDate": "2027-03-15",
+      "Amount": 660000,
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete. Copilot enablement: pilot design, rollout plan, and developer training.",
+      "Seats__c": 75
+    },
+    {
+      "attributes": {
+        "type": "Opportunity",
+        "referenceId": "OppRef4"
+      },
+      "Name": "Pink Bourbon Collective - Services - 2026 November - GHAS Rollout",
+      "AccountId": "@AccRef4",
+      "StageName": "Proposal",
+      "CloseDate": "2026-11-30",
+      "Amount": 675000,
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete. GitHub Advanced Security rollout: code scanning, secret scanning, and Dependabot.",
+      "Vendor__c": "GitHub",
+      "Seats__c": 250
+    },
+    {
+      "attributes": {
+        "type": "Opportunity",
+        "referenceId": "OppRef5"
+      },
+      "Name": "Sidamo Sunrise Beans - Services - 2027 January - EKS Platform Build",
+      "AccountId": "@AccRef5",
+      "StageName": "Negotiation",
+      "CloseDate": "2027-01-15",
+      "Amount": 150000,
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete. Amazon EKS platform build: cluster baseline, GitOps delivery, and runtime security.",
+      "Vendor__c": "AWS",
+      "Seats__c": 600
+    },
+    {
+      "attributes": {
+        "type": "Opportunity",
+        "referenceId": "OppRef6"
+      },
+      "Name": "Pacamara Pour Co - Services - 2026 March - Microsoft Defender Rollout",
+      "AccountId": "@AccRef6",
+      "StageName": "Closed Won",
+      "CloseDate": "2026-03-13",
+      "Amount": 305000,
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete. Microsoft Defender for Cloud rollout: posture management and workload protection.",
+      "Vendor__c": "Microsoft",
+      "Seats__c": 120
+    },
+    {
+      "attributes": {
+        "type": "Opportunity",
+        "referenceId": "OppRef7"
+      },
+      "Name": "Huila Highlands Trading - Services - 2026 May - GHEC Onboarding",
+      "AccountId": "@AccRef7",
+      "StageName": "Closed Lost",
+      "CloseDate": "2026-05-22",
+      "Amount": 555000,
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete. GitHub Enterprise Cloud onboarding: enterprise account setup, SSO, and policies.",
+      "Seats__c": 90
+    },
+    {
+      "attributes": {
+        "type": "Opportunity",
+        "referenceId": "OppRef8"
+      },
+      "Name": "SumoJava Cortado Corner - Services - 2027 April - Actions Modernization",
+      "AccountId": "@AccRef8",
+      "StageName": "Discovery",
+      "CloseDate": "2027-04-15",
+      "Amount": 645000,
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete. CI/CD modernization: reusable workflows, runner strategy, and deployment gates.",
+      "Seats__c": 300
+    },
+    {
+      "attributes": {
+        "type": "Opportunity",
+        "referenceId": "OppRef9"
+      },
+      "Name": "Typica Terrace Coffee - Services - 2027 January - AWS Security Hub Rollout",
+      "AccountId": "@AccRef9",
+      "StageName": "Qualification",
+      "CloseDate": "2027-01-15",
+      "Amount": 580000,
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete. AWS Security Hub rollout: findings aggregation and automated remediation.",
+      "Vendor__c": "AWS",
+      "Seats__c": 1000
+    },
+    {
+      "attributes": {
+        "type": "Opportunity",
+        "referenceId": "OppRef10"
+      },
+      "Name": "Caturra Cove Roastery - Services - 2027 February - Microsoft 365 Copilot Rollout",
+      "AccountId": "@AccRef10",
+      "StageName": "Technical Validation",
+      "CloseDate": "2027-02-15",
+      "Amount": 325000,
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete. Microsoft 365 Copilot rollout: readiness, licensing, and adoption.",
+      "Vendor__c": "Microsoft",
+      "Seats__c": 200
+    },
+    {
+      "attributes": {
+        "type": "Opportunity",
+        "referenceId": "OppRef11"
+      },
+      "Name": "Nyeri Peaberry Supply - Services - 2026 November - Platform Engineering",
+      "AccountId": "@AccRef11",
+      "StageName": "Proposal",
+      "CloseDate": "2026-11-16",
+      "Amount": 20000,
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete. GitHub platform engineering: golden-path templates, governance, and inner source.",
+      "Seats__c": 500
+    },
+    {
+      "attributes": {
+        "type": "Opportunity",
+        "referenceId": "OppRef12"
+      },
+      "Name": "Burr Grinder Guild - Services - 2027 April - GitHub Migration",
+      "AccountId": "@AccRef12",
+      "StageName": "Negotiation",
+      "CloseDate": "2027-04-15",
+      "Amount": 120000,
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete. Azure DevOps to GitHub Enterprise Cloud migration: repositories, pipelines, and access.",
+      "Vendor__c": "GitHub",
+      "Seats__c": 60
+    },
+    {
+      "attributes": {
+        "type": "Opportunity",
+        "referenceId": "OppRef13"
+      },
+      "Name": "Gooseneck Kettle Labs - Services - 2026 July - AWS DevSecOps Pipeline",
+      "AccountId": "@AccRef13",
+      "StageName": "Closed Won",
+      "CloseDate": "2026-07-17",
+      "Amount": 160000,
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete. AWS DevSecOps pipeline: build, scan, and deploy stages with policy checks.",
+      "Vendor__c": "AWS",
+      "Seats__c": 350
+    },
+    {
+      "attributes": {
+        "type": "Opportunity",
+        "referenceId": "OppRef14"
+      },
+      "Name": "Cold Brew Cooperative - Services - 2026 September - Azure DevOps Pipelines",
+      "AccountId": "@AccRef14",
+      "StageName": "Closed Lost",
+      "CloseDate": "2026-09-25",
+      "Amount": 385000,
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete. Azure DevOps Pipelines modernization: YAML pipelines and environment approvals.",
+      "Vendor__c": "Microsoft",
+      "Seats__c": 800
+    },
+    {
+      "attributes": {
+        "type": "Opportunity",
+        "referenceId": "OppRef15"
+      },
+      "Name": "Natural Process Partners - Services - 2027 March - DevSecOps Assessment",
+      "AccountId": "@AccRef15",
+      "StageName": "Discovery",
+      "CloseDate": "2027-03-15",
+      "Amount": 145000,
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete. Secure SDLC assessment and roadmap.",
+      "Seats__c": 180
+    },
+    {
+      "attributes": {
+        "type": "Opportunity",
+        "referenceId": "OppRef16"
+      },
+      "Name": "Anaerobic Ferment Co - Services - 2027 April - Code Scanning Rollout",
+      "AccountId": "@AccRef16",
+      "StageName": "Qualification",
+      "CloseDate": "2027-04-15",
+      "Amount": 595000,
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete. GHAS code scanning and secret scanning rollout across all repositories.",
+      "Seats__c": 100
+    },
+    {
+      "attributes": {
+        "type": "Opportunity",
+        "referenceId": "OppRef17"
+      },
+      "Name": "SumoJava Cupping Lab - Services - 2027 January - GitHub Copilot Enablement",
+      "AccountId": "@AccRef17",
+      "StageName": "Technical Validation",
+      "CloseDate": "2027-01-15",
+      "Amount": 30000,
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete. GitHub Copilot enablement: pilot design, rollout plan, and developer training.",
+      "Vendor__c": "GitHub",
+      "Seats__c": 450
+    },
+    {
+      "attributes": {
+        "type": "Opportunity",
+        "referenceId": "OppRef18"
+      },
+      "Name": "Cascara Collective - Services - 2027 February - AWS Landing Zone",
+      "AccountId": "@AccRef18",
+      "StageName": "Proposal",
+      "CloseDate": "2027-02-15",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete. AWS landing zone: multi-account structure, guardrails, and logging.",
+      "Amount": 645000,
+      "Vendor__c": "AWS",
+      "Seats__c": 220
+    },
+    {
+      "attributes": {
+        "type": "Opportunity",
+        "referenceId": "OppRef19"
+      },
+      "Name": "Pour Over Parlor - Services - 2027 March - Entra ID Hardening",
+      "AccountId": "@AccRef19",
+      "StageName": "Negotiation",
+      "CloseDate": "2027-03-15",
+      "Amount": 420000,
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete. Microsoft Entra ID hardening: conditional access and privileged identity.",
+      "Vendor__c": "Microsoft",
+      "Seats__c": 700
+    },
+    {
+      "attributes": {
+        "type": "Opportunity",
+        "referenceId": "OppRef20"
+      },
+      "Name": "Honey Process House - Services - 2026 November - GitHub Migration",
+      "AccountId": "@AccRef20",
+      "StageName": "Closed Won",
+      "CloseDate": "2026-11-06",
+      "Amount": 285000,
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete. Migration from a legacy on-prem source control platform to GitHub Enterprise Cloud.",
+      "Seats__c": 130
+    }
+  ]
+}
