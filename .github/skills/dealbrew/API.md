@@ -80,6 +80,10 @@ From [Unifyr Agent Connect](https://www.unifyr.com/product/model-context-protoco
 - An administrator can enable it for the whole organization, or each user can add it.
 - It is "included on the Grow and Scale plans, which also carry API and webhook access".
 
+From [Unifyr pricing](https://www.unifyr.com/pricing): "API & Webhooks", "Agent Connect (MCP Support)", and "Partner CRM Integration" are listed as plan rows.
+
+**These are paid features of the vendor's Unifyr subscription.** A partner cannot turn them on alone; availability depends on the vendor's plan and the vendor's admin settings. This document makes no claim about which plan any specific vendor is on. dealbrew works on any plan, because it uses only the portal UI that partners already have.
+
 #### What has been verified
 
 Checked on 2026-12-07 without signing in:
@@ -94,7 +98,7 @@ Nobody has signed in to the MCP server, so its tools have not been listed or cal
 
 #### What is unknown
 
-- Whether a given partner program, including GitHub's, enables the partner REST API, the partner CRM connectors, or Agent Connect for its partners.
+- Whether a given vendor's plan and admin settings, including GitHub's partner program, enable the partner REST API, the partner CRM connectors, or Agent Connect for its partners.
 - The MCP server's tool list, and whether it can create a Services deal registration for this portal.
 - A REST API reference. No public reference was found: the `docs` and `developer` subdomains of unifyr.com and unifyr.ai return a generic page (an invented subdomain returns the same page), and `/api/v1` on the portal hosts returns `503` without sign-in.
 - The request the Services form sends on Submit. It has not been observed.
