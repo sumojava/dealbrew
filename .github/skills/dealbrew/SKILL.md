@@ -46,7 +46,7 @@ Set `submit_mode` in the config. Default `handoff`.
 Ask one question at a time. After each answer, write it into `~/.dealbrew/config.json` (format in "Config file") and read it back to the partner.
 
 1. **Where do deals come from?** CSV export, HubSpot, or Salesforce. Sets `source`.
-   If the partner prefers not to connect their CRM to an AI tool, recommend the CSV path: they build a report in their CRM filtered on their milestone stages, vendor = GitHub (if tracked), and a date range, then export it. dealbrew never connects to the CRM, and its own milestone and GitHub checks still run as a second pass.
+   Recommend CSV as the starting path for most partners: no credentials, dealbrew never connects to the CRM, and the partner controls which deals it sees. They save one CRM report filtered on their milestone stages, vendor = GitHub (if tracked), and a date range, include the CRM record ID, and export it weekly; overlap is safe because the ledger skips registered deals. Offer the column list in "CSV handling". A direct CRM connection is an upgrade for automation. dealbrew's own milestone and GitHub checks still run as a second pass.
 2. **Field mapping.** Show the table in "Deal fields and CRM mapping" with the defaults for their source. For a CSV, read the header row of their file and propose a column for each field. Ask about anything their CRM lacks, especially contact title, seats, and a vendor field. Ask how to set Agreement End Date: a CRM field, or close date plus N months (suggest 12).
 3. **Milestone.** "Which CRM field and which stage or stages mean a deal is ready to register with GitHub?" Do not choose for them. For HubSpot, look up the stage IDs for the labels they name (see "HubSpot").
 4. **Which deals are GitHub deals?** A vendor field and its GitHub value, product names in the deal, or "every deal is GitHub". See "GitHub deal rules".
@@ -269,7 +269,7 @@ Normalized fields, with default CRM sources. Partners change these in `field_map
 | customer_address / _city / _country | address, city, country | company `address`, `city`, `country` | `Account.BillingStreet`, `BillingCity`, `BillingCountry` |
 | customer_industry / customer_headcount | industry, employees | company `industry`, `numberofemployees` | `Account.Industry`, `NumberOfEmployees` |
 
-\* required on the deal. Contact fields, seats, and the account fields are needed by Unifyr; a deal missing them is blocked in the preview, not guessed.
+\* required on the deal. Contact fields, seats, and the account fields are needed by Unifyr; a deal missing them is blocked in the preview, not guessed, until the partner supplies the values in chat or fixes the source.
 
 ## HubSpot
 
@@ -356,12 +356,25 @@ Add mapped custom fields (for example `Vendor__c`, `Seats__c`). For one record, 
 When the partner drops or attaches a CSV:
 
 1. Remove a byte-order mark. Trim every cell and header. Drop blank rows and exact duplicate rows.
-2. Use the ID column the partner names. Keep the first row for a repeated ID. For rows with no ID, make a stable one from a hash of the row (`h-<first 10 hex>`).
+2. Use the `id` column, or the ID column the partner names (for example Opportunity ID or Record ID). Keep the first row for a repeated ID. For rows with no ID, make a stable one from a SHA-256 hash of the deal name and company (`h-<first 10 hex>`), so a weekly export that changes other columns still matches the ledger. Recommend adding the CRM record ID instead.
 3. Lowercase email columns.
 4. Amounts: accept `$45,000`, `USD 45,000.00`, `45k`, `1.2M`. Anything else (for example `TBD`) is skipped with a reason.
 5. Dates: accept ISO, `MM/DD/YYYY`, `Mar 31, 2027`, `31 Mar 2027`, and similar. Ask if a date could be read two ways.
 6. Domains: reduce a website URL to the bare domain.
 7. Show a cleanup report (rows in, rows out, what was removed, missing required values) before the deal table.
+
+### Template columns
+
+If the header row uses these names, no mapping is needed (the partner can download `deals_template.csv` from the dealbrew repo, or build the header from this list):
+
+`id,deal_name,company,domain,amount,currency,close_date,stage,vendor,description,products,partner_rep_name,partner_rep_email,contact_first_name,contact_last_name,contact_email,contact_title,seats,agreement_end_date,address,city,country,industry,employees`
+
+- Required for every deal: `deal_name`, `company`, `amount`, `close_date`, the four `contact_*` columns, and `seats`. `id` is strongly recommended (ledger matching).
+- Used for checks and choices: `stage`, `vendor`, `description`, `products`, `domain`, `partner_rep_email`.
+- Optional: `currency` (blank means USD), `partner_rep_name`, `agreement_end_date`.
+- Only for Request New Account: `address`, `city`, `country`, `industry`, `employees`.
+
+Report recipes to suggest: Salesforce report type "Opportunities with Contact Roles", exported from Reports > Export > Details Only > .csv. HubSpot deals saved view, exported from view settings > Sharing > Export; that export carries only associated company and contact names and IDs, so ask for missing contact fields per deal.
 
 ## Config file
 
