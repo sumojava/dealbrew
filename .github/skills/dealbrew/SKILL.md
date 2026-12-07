@@ -46,6 +46,7 @@ Set `submit_mode` in the config. Default `handoff`.
 Ask one question at a time. After each answer, write it into `~/.dealbrew/config.json` (format in "Config file") and read it back to the partner.
 
 1. **Where do deals come from?** CSV export, HubSpot, or Salesforce. Sets `source`.
+   If the partner prefers not to connect their CRM to an AI tool, recommend the CSV path: they build a report in their CRM filtered on their milestone stages, vendor = GitHub (if tracked), and a date range, then export it. dealbrew never connects to the CRM, and its own milestone and GitHub checks still run as a second pass.
 2. **Field mapping.** Show the table in "Deal fields and CRM mapping" with the defaults for their source. For a CSV, read the header row of their file and propose a column for each field. Ask about anything their CRM lacks, especially contact title, seats, and a vendor field. Ask how to set Agreement End Date: a CRM field, or close date plus N months (suggest 12).
 3. **Milestone.** "Which CRM field and which stage or stages mean a deal is ready to register with GitHub?" Do not choose for them. For HubSpot, look up the stage IDs for the labels they name (see "HubSpot").
 4. **Which deals are GitHub deals?** A vendor field and its GitHub value, product names in the deal, or "every deal is GitHub". See "GitHub deal rules".

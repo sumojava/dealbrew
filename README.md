@@ -58,6 +58,18 @@ Register this deal: <Salesforce Opportunity link or HubSpot deal link>
 
 The first run is a short interview, one question at a time: where your deals live, how your fields map, which stage is your milestone, and how to spot GitHub deals. It ends with a dry run. More prompts: [examples/prompts.md](.github/skills/dealbrew/examples/prompts.md).
 
+## Prefer not to connect your CRM?
+
+You do not have to connect your CRM to GitHub Copilot or any other AI tool. Build a report in your own CRM, export it as a CSV, and give dealbrew only that file. dealbrew never connects to your CRM, and you control exactly which deals it sees.
+
+Filter the report on:
+
+1. **Your milestone:** the stage or stages that mean a deal is ready to register.
+2. **Vendor is GitHub,** if your CRM tracks vendor.
+3. **A date range,** such as deals that reached the milestone since your last run.
+
+dealbrew still runs its own milestone and GitHub checks on the file as a second pass.
+
 ## How it decides which deals go to GitHub
 
 Most partners sell for several vendors, so dealbrew checks each deal in this order (configurable in `github_filter` in `config.json`):
