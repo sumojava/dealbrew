@@ -58,17 +58,48 @@ Register this deal: <Salesforce Opportunity link or HubSpot deal link>
 
 The first run is a short interview, one question at a time: where your deals live, how your fields map, which stage is your milestone, and how to spot GitHub deals. It ends with a dry run. More prompts: [examples/prompts.md](.github/skills/dealbrew/examples/prompts.md).
 
-## Prefer not to connect your CRM?
+## Recommended: start with a CSV export
 
-You do not have to connect your CRM to GitHub Copilot or any other AI tool. Build a report in your own CRM, export it as a CSV, and give dealbrew only that file. dealbrew never connects to your CRM, and you control exactly which deals it sees.
+For most partners, the easiest way to start is a CSV. It needs no credentials, dealbrew never connects to your CRM, and you control exactly which deals it sees. You do not have to connect your CRM to GitHub Copilot or any other AI tool. Connecting Salesforce or HubSpot directly is an upgrade for later, when you want dealbrew to find new deals on its own.
 
-Filter the report on:
-
-1. **Your milestone:** the stage or stages that mean a deal is ready to register.
-2. **Vendor is GitHub,** if your CRM tracks vendor.
-3. **A date range,** such as deals that reached the milestone since your last run.
+1. **Use the template.** [deals_template.csv](.github/skills/dealbrew/deals_template.csv) has every column dealbrew reads, with one fictional example row. If your export uses these column names, dealbrew needs no mapping. If not, it proposes a mapping from your header row and you confirm it.
+2. **Build one saved report in your CRM** (recipes below), filtered on:
+   1. **Your milestone:** the stage or stages that mean a deal is ready to register.
+   2. **Vendor is GitHub,** if your CRM tracks vendor.
+   3. **A date range,** such as close dates in the last 30 days and the next 12 months.
+3. **Export it weekly and drop the file in the chat.** Overlap between weeks is safe: dealbrew keeps a local ledger of every deal you registered or saved as a draft and skips those, keyed on the record ID column. Always include the record ID.
 
 dealbrew still runs its own milestone and GitHub checks on the file as a second pass.
+
+### CSV columns
+
+| Column | Needed for |
+|--------|-----------|
+| id | Skipping deals already registered. Use the CRM record ID. |
+| deal_name, company, amount, close_date | Every deal (required) |
+| contact_first_name, contact_last_name, contact_email, contact_title | Every deal (the portal requires a customer contact) |
+| seats | Every deal (the portal asks how many seats the engagement influences) |
+| partner_rep_email | Picking you as Partner Sales Rep; otherwise dealbrew asks |
+| domain | Account search, and new account requests |
+| stage, vendor | dealbrew's milestone and GitHub checks |
+| description, products | Choosing GitHub products and services; dealbrew asks if they are blank |
+| currency, partner_rep_name, agreement_end_date | Optional. Amounts must be USD. Agreement end date defaults to close date plus 12 months. |
+| address, city, country, industry, employees | Only deals whose customer is not yet in GitHub's account list (Request New Account) |
+
+### Salesforce report recipe
+
+1. Create a report with the **Opportunities with Contact Roles** report type, so each row carries the customer contact.
+2. Add columns: Opportunity ID, Opportunity Name, Account Name, Amount, Close Date, Stage, contact First Name, Last Name, Email, and Title, plus your vendor and seats fields if you have them. For new account requests also add the account Website, billing address fields, Industry, and Employees if your report type offers them; blank columns are fine, and dealbrew asks only when a deal needs a new account request.
+3. Filter on Stage (your milestone), your vendor field equal to GitHub, and a Close Date range. If deals have several contact roles, filter to the primary one; dealbrew keeps the first row for a repeated ID either way.
+4. Save it. Each week, open Reports, click the menu next to the report, choose **Export**, then **Details Only** and the .csv format. See Salesforce Help, [Export a Report](https://help.salesforce.com/s/articleView?id=sf.reports_export.htm&language=en_US&type=5).
+
+### HubSpot report recipe
+
+1. In Deals, create a saved view filtered on Deal stage (your milestone), your vendor property equal to GitHub, and a Close date range.
+2. Add columns: Record ID, Deal name, Amount, Close date, Deal stage, plus your vendor and seats properties.
+3. Each week, open the view, click the view settings icon, and under Sharing choose **Export**, with the CSV format. See HubSpot, [Export your records](https://knowledge.hubspot.com/import-and-export/export-records).
+
+A deals export includes only the names and IDs of associated companies and contacts, not their email, title, or address. dealbrew flags each deal missing contact details in the preview, and you can supply them in the chat. If your HubSpot plan includes the [custom report builder](https://knowledge.hubspot.com/reports/create-reports-with-the-custom-report-builder), a report with Deals, Companies, and Contacts as data sources can carry those fields in one file instead. Rename the columns to the template names, or let dealbrew map them.
 
 ## How it decides which deals go to GitHub
 
@@ -98,7 +129,7 @@ The first run walks you through setup. In short:
 
 | Source | What you need |
 |--------|---------------|
-| CSV | Nothing. Export a report with one row per deal and drop it in the chat. |
+| CSV (recommended) | Nothing. Export a report with one row per deal, ideally using the [template](.github/skills/dealbrew/deals_template.csv) columns, and drop it in the chat. |
 | Salesforce | The Salesforce CLI (`sf`). Sign in with `sf org login web`, then export `SF_INSTANCE_URL` and `SF_ACCESS_TOKEN` in the shell Copilot uses. |
 | HubSpot | A HubSpot service key with read scopes for deals, companies, and contacts, exported as `HUBSPOT_ACCESS_TOKEN`. |
 
