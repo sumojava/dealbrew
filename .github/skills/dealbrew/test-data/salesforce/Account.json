@@ -279,6 +279,90 @@
       "Industry": "Food & Beverage",
       "NumberOfEmployees": 700,
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Account",
+        "referenceId": "AccRef20"
+      },
+      "Name": "Roast Curve Analytics",
+      "Website": "https://roast-curve-analytics.example",
+      "BillingStreet": "300 Example Street",
+      "BillingCity": "Austin",
+      "BillingCountry": "United States",
+      "Industry": "Technology",
+      "NumberOfEmployees": 340,
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Account",
+        "referenceId": "AccRef21"
+      },
+      "Name": "Crema Logistics",
+      "Website": "https://crema-logistics.example",
+      "BillingStreet": "310 Example Street",
+      "BillingCity": "Rotterdam",
+      "BillingCountry": "Netherlands",
+      "Industry": "Transportation",
+      "NumberOfEmployees": 2200,
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Account",
+        "referenceId": "AccRef22"
+      },
+      "Name": "Tamper Bank",
+      "Website": "https://tamper-bank.example",
+      "BillingStreet": "320 Example Street",
+      "BillingCity": "Toronto",
+      "BillingCountry": "Canada",
+      "Industry": "Banking",
+      "NumberOfEmployees": 5400,
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Account",
+        "referenceId": "AccRef23"
+      },
+      "Name": "Portafilter Health",
+      "Website": "https://portafilter-health.example",
+      "BillingStreet": "330 Example Street",
+      "BillingCity": "Boston",
+      "BillingCountry": "United States",
+      "Industry": "Healthcare",
+      "NumberOfEmployees": 3100,
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Account",
+        "referenceId": "AccRef24"
+      },
+      "Name": "Grindhouse Games",
+      "Website": "https://grindhouse-games.example",
+      "BillingStreet": "340 Example Street",
+      "BillingCity": "Sydney",
+      "BillingCountry": "Australia",
+      "Industry": "Entertainment",
+      "NumberOfEmployees": 780,
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Account",
+        "referenceId": "AccRef25"
+      },
+      "Name": "Dosing Cup Insurance",
+      "Website": "https://dosing-cup-insurance.example",
+      "BillingStreet": "350 Example Street",
+      "BillingCity": "Dublin",
+      "BillingCountry": "Ireland",
+      "Industry": "Insurance",
+      "NumberOfEmployees": 4600,
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     }
   ]
 }

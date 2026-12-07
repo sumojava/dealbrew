@@ -60,7 +60,7 @@ def status(cfg, env=os.environ):
     captured = form_map.is_captured(form_map.form_of(cfg))
     add("unifyr_form", captured and not errors,
         "mapped" if captured and not errors else
-        "form not captured; re-capture it (SKILL.md Setup step 3)" if not captured else f"{len(errors)} mapping errors")
+        "form not captured; re-capture it (test-data/README.md)" if not captured else f"{len(errors)} mapping errors")
     pending = [s for s in steps if not s["done"]]
     return {"complete": not pending, "next_step": pending[0]["step"] if pending else "", "steps": steps}
 

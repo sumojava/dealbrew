@@ -1,7 +1,7 @@
 {
   "source": "hubspot",
   "milestone": {
-    "_comment": "Example only. HubSpot stages are internal IDs: look yours up (SKILL.md, HubSpot setup).",
+    "_comment": "Example only. HubSpot stages are internal IDs: look yours up (SKILL.md, HubSpot).",
     "field": "dealstage",
     "values": [
       "<your Negotiation stage ID>",
@@ -81,8 +81,8 @@
       "Register a Services deal"
     ],
     "services_deal_type_id": "8a9982098623b8c301862b004f6400e7",
-    "submit_mode": "draft",
-    "_submit_mode_comment": "draft clicks Save as Draft; submit clicks Submit Deal, which lands in GitHub's live deal-registration queue. Start with draft.",
+    "submit_mode": "handoff",
+    "_submit_mode_comment": "handoff (default) fills the form and stops; the partner clicks Save as Draft or Submit Deal. Opt-in: draft and submit (dealbrew clicks after per-deal confirmation; Submit lands in GitHub's live deal-registration queue) and cancel (fill, then Cancel; demos and tests).",
     "submit_button_label": "Submit Deal",
     "draft_button_label": "Save as Draft",
     "form": {
@@ -410,7 +410,7 @@
           "constraints": {},
           "source": "customer_country",
           "match": "search",
-          "_comment": "Searchable select; options not captured yet. Type the country name and select only an exact match, else ask the partner."
+          "_comment": "Searchable select; full list not captured. Renders only 25 rows until you type; names are ISO-style English (United States first). Type the country name and select only an exact match, else ask the partner."
         },
         {
           "label": "Industry",

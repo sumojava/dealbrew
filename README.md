@@ -1,6 +1,6 @@
 # dealbrew
 
-dealbrew is a GitHub Copilot skill for GitHub services partners. It reads your deals from a CSV export, HubSpot, or Salesforce, picks out the ones that belong to GitHub, and fills the Services deal registration form in the GitHub partner portal (Unifyr, `https://portal.github.partners/`) in a browser, using Playwright. You review every deal before anything is saved, and you confirm each one before it is submitted.
+dealbrew is a GitHub Copilot skill for GitHub services partners. It reads your deals from a CSV export, HubSpot, or Salesforce, picks out the ones that belong to GitHub, and fills the Services deal registration form in the GitHub partner portal (Unifyr, `https://portal.github.partners/`) in a browser, using Playwright. It fills the form and stops; you click Save as Draft or Submit Deal yourself.
 
 This is a community tool, not an official GitHub or Unifyr product.
 
@@ -13,18 +13,28 @@ This is a community tool, not an official GitHub or Unifyr product.
 2. **Filters to your milestone:** the CRM stage or stages that mean a deal is ready to register. You choose this for your own process.
 3. **Flags GitHub deals:** each deal is marked `register`, `review`, or `skip`, with a reason (see below).
 4. **Previews every Unifyr form field** for each deal, and blocks a deal that is missing a required value.
-5. **Fills the form** in a browser window where you have signed in yourself. Deals are saved as drafts unless you change that setting.
+5. **Looks up each customer account** in the portal, in one read-only batch, and shows which deals match an existing GitHub account and which need a new account request.
+6. **Fills the form** in a browser window where you have signed in yourself, then hands the final click to you. dealbrew confirms the result in your deal list and records it in a local ledger.
 
 ## Install
 
-You need the [GitHub Copilot app](https://github.com/features/copilot) (or Copilot CLI), Python 3.9 or later, and the [Playwright MCP server](https://github.com/microsoft/playwright-mcp).
+dealbrew is one file: [`SKILL.md`](.github/skills/dealbrew/SKILL.md). It holds the whole procedure, the captured portal form, the CRM API calls, and the safety rules, so it works on its own without anything else from this repo.
 
-Either:
+You need GitHub Copilot with agent skills (the GitHub Copilot app, Copilot CLI, or agent mode in VS Code) and the [Playwright MCP server](https://github.com/microsoft/playwright-mcp). Python is not required.
 
-- Clone this repo and open it in the Copilot app. The skill is in `.github/skills/dealbrew/`, so it is picked up automatically, or
-- Copy `.github/skills/dealbrew/` to `~/.copilot/skills/dealbrew/` to use it from any folder.
+Put `SKILL.md` in your personal skills folder, `~/.copilot/skills/dealbrew/` ([GitHub docs](https://docs.github.com/en/copilot/how-tos/copilot-on-github/customize-copilot/customize-cloud-agent/add-skills), [VS Code docs](https://code.visualstudio.com/docs/agents/reference/agent-skills-reference)):
 
-If the Playwright MCP server times out on startup, see "Prerequisite: Playwright MCP startup" in [SKILL.md](.github/skills/dealbrew/SKILL.md).
+```bash
+mkdir -p ~/.copilot/skills/dealbrew
+curl -fsSL https://raw.githubusercontent.com/sumojava/dealbrew/main/.github/skills/dealbrew/SKILL.md \
+  -o ~/.copilot/skills/dealbrew/SKILL.md
+```
+
+Or download `SKILL.md` from GitHub and save it to that folder by hand. Start a new Copilot session afterwards so it loads the skill. To update, run the same command again.
+
+dealbrew keeps its own config and ledger in `~/.dealbrew/`, outside any repository.
+
+If the Playwright MCP server times out on startup, see "Playwright MCP prerequisite" in `SKILL.md`.
 
 ## Quick start
 
@@ -60,29 +70,36 @@ A bare "Copilot" or "Actions" alone does not count, so "Microsoft 365 Copilot" i
 
 ## How it finds the customer account
 
-If the customer's account is already in GitHub's CRM, the portal's account search finds it. Account names are not always saved the same way, so dealbrew searches the company name, then the name without legal suffixes (Inc, LLC, Ltd, GmbH, Corp) and punctuation, then the website domain. It shows you the candidates for that deal and selects one only after you confirm. If none fits, it fills the portal's Request New Account form from your CRM's account fields (address, city, country, industry, head count, website) and asks before sending the request. Search results are real GitHub customer accounts; dealbrew never logs or saves them.
+If the customer's account is already in GitHub's CRM, the portal's account search finds it, but the search matches the saved name exactly as typed and capitalization is unreliable. Before filling any form, dealbrew runs a read-only batch lookup for every deal, trying in order: the company name, the name in UPPERCASE, the name without legal suffixes (Inc, LLC, Ltd, GmbH, Corp), that in UPPERCASE, the name without punctuation, that in UPPERCASE, its first two words, then the website domain. It shows one table: deals with an existing account, deals where you pick one of several candidates, and deals that need a new account. For those, it fills the portal's Request New Account form from your CRM's account fields (address, city, country, industry, head count, website); GitHub then sees the account as pending. Search results are real GitHub customer accounts; dealbrew shows only each deal's candidates and saves only the one you chose.
 
 ## Safety
 
-- **You sign in.** dealbrew never asks for, types, or stores passwords, MFA codes, cookies, or session tokens.
-- **Dry run first.** Nothing is filled until you approve the preview.
-- **Save as Draft by default.** `portal.submit_mode` is `draft` unless you change it. In `submit` mode, dealbrew asks you to confirm each deal before it clicks Submit Deal, because a submitted deal goes straight to GitHub's live registration queue. A Request New Account submission also goes to GitHub, so it gets the same per-deal confirmation.
+- **You sign in.** dealbrew never asks for, types, or stores passwords, MFA codes, cookies, or session tokens. CRM tokens come only from environment variables.
+- **Dry run first.** Nothing is filled until you approve the preview of every form field.
+- **You click the final button.** The default `submit_mode` is `handoff`: dealbrew fills the form and stops, and you click Save as Draft or Submit Deal. A submitted deal goes straight to GitHub's live registration queue. Opt-in modes: `draft` and `submit` (dealbrew clicks after you confirm each deal) and `cancel` (fill, then Cancel; for demos and tests). A Request New Account submission also goes to GitHub and follows the same rule.
 - **Read-only CRM access.** dealbrew never changes CRM records.
-- **Local files stay local.** `config.json`, `.env`, `out/`, and the ledger are git-ignored because they can contain customer names.
+- **Local files stay local.** Config, ledger, and run files live in `~/.dealbrew/`, never in a repository.
 
 ## Setup by source
 
-Full steps are in [SKILL.md](.github/skills/dealbrew/SKILL.md) under "Setup". In short:
+The first run walks you through setup. In short:
 
 | Source | What you need |
 |--------|---------------|
-| CSV | Nothing. Export a report with one row per deal. See `examples/messy_crm_export.csv` and `examples/config.csv.json`. |
-| Salesforce | The Salesforce CLI (`sf`). Sign in with `sf org login web`, then export `SF_INSTANCE_URL` and `SF_ACCESS_TOKEN` in your shell. See `examples/config.salesforce.json`. |
-| HubSpot | A HubSpot service key with read scopes for deals, companies, and contacts, exported as `HUBSPOT_ACCESS_TOKEN`. See `examples/config.hubspot.json`. |
+| CSV | Nothing. Export a report with one row per deal and drop it in the chat. |
+| Salesforce | The Salesforce CLI (`sf`). Sign in with `sf org login web`, then export `SF_INSTANCE_URL` and `SF_ACCESS_TOKEN` in the shell Copilot uses. |
+| HubSpot | A HubSpot service key with read scopes for deals, companies, and contacts, exported as `HUBSPOT_ACCESS_TOKEN`. |
 
-Then map your CRM fields to the Unifyr Services form. The example configs include a reference mapping for every Services form field.
+`SKILL.md` has the exact commands and API calls for each.
 
-Optional fictional seed data for a Salesforce Developer Edition org or a HubSpot test account is in `test-data/`.
+## Optional helper scripts and test data
+
+The rest of `.github/skills/dealbrew/` is optional. `SKILL.md` does not need it.
+
+- `scripts/`: Python 3.9+ helpers that do the same steps from the command line (`extract_deals.py`, `clean_csv.py`, `form_map.py`, `ledger.py`, `setup_check.py`). They use the full config format in `config.example.json`.
+- `examples/`: a deliberately messy CRM export, example configs for CSV, HubSpot, and Salesforce, and copy-paste prompts.
+- `test-data/`: fictional seed data (26 companies, each with one services deal, contact, and account address) for a Salesforce Developer Edition org or a HubSpot test account. 7 are GitHub deals at the demo milestone (Negotiation or Closed Won), mixed with AWS, Microsoft, and blank-vendor deals. To demo the existing-account path, rename one or two seeded test accounts in your own CRM to a test account that already exists in your portal; the rest go to Request New Account. Never load seed data into a production org.
+- `API.md`: endpoint notes for building your own integration.
 
 ## Planned: Slack
 
@@ -92,7 +109,7 @@ A headless option is planned, where you paste a CRM link or write "deal reg this
 
 To build your own integration, see [API.md](.github/skills/dealbrew/API.md). It separates documented CRM APIs from portal behavior that was only observed in the UI. No public Unifyr API for creating deal registrations is known.
 
-## Tests
+## Tests (helper scripts)
 
 ```bash
 cd .github/skills/dealbrew

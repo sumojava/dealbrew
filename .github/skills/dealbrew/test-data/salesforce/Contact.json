@@ -239,6 +239,78 @@
       "Title": "Head of Security",
       "Email": "winter.thistlewood@honey-process-house.example.com",
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Contact",
+        "referenceId": "ConRef20"
+      },
+      "AccountId": "@AccRef20",
+      "FirstName": "Rowan",
+      "LastName": "Pemberton",
+      "Title": "Director of Platform Engineering",
+      "Email": "rowan.pemberton@roast-curve-analytics.example.com",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Contact",
+        "referenceId": "ConRef21"
+      },
+      "AccountId": "@AccRef21",
+      "FirstName": "Iris",
+      "LastName": "Vandermeer",
+      "Title": "Head of Developer Experience",
+      "Email": "iris.vandermeer@crema-logistics.example.com",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Contact",
+        "referenceId": "ConRef22"
+      },
+      "AccountId": "@AccRef22",
+      "FirstName": "Devon",
+      "LastName": "Okafor",
+      "Title": "Engineering Manager",
+      "Email": "devon.okafor@tamper-bank.example.com",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Contact",
+        "referenceId": "ConRef23"
+      },
+      "AccountId": "@AccRef23",
+      "FirstName": "Priya",
+      "LastName": "Raman",
+      "Title": "Vice President of Engineering",
+      "Email": "priya.raman@portafilter-health.example.com",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Contact",
+        "referenceId": "ConRef24"
+      },
+      "AccountId": "@AccRef24",
+      "FirstName": "Jonah",
+      "LastName": "Whitlock",
+      "Title": "Security Engineering Lead",
+      "Email": "jonah.whitlock@grindhouse-games.example.com",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
+    },
+    {
+      "attributes": {
+        "type": "Contact",
+        "referenceId": "ConRef25"
+      },
+      "AccountId": "@AccRef25",
+      "FirstName": "Saoirse",
+      "LastName": "Callaghan",
+      "Title": "Chief Technology Officer",
+      "Email": "saoirse.callaghan@dosing-cup-insurance.example.com",
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete."
     }
   ]
 }

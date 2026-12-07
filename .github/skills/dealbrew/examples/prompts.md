@@ -8,7 +8,7 @@ Copy any of these into the GitHub Copilot app with this skill available. Replace
 Set up Unifyr deal registration.
 ```
 
-The skill interviews you one question at a time: where your deals come from, which CRM fields map to which deal fields, which stage means a deal is ready to register, and how to spot GitHub deals. It writes `config.json` and ends with a dry run. Ask `Rerun Unifyr deal registration setup` to change your answers later.
+The skill interviews you one question at a time: where your deals come from, which CRM fields map to which deal fields, which stage means a deal is ready to register, and how to spot GitHub deals. It writes `~/.dealbrew/config.json` and ends with a dry run. Ask `Rerun dealbrew setup` to change your answers later.
 
 ## Register deals from a CSV export
 

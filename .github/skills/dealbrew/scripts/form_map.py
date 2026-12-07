@@ -95,7 +95,7 @@ def check(cfg, source):
     errors, warnings, rows = [], [], []
     if not is_captured(form):
         errors.append("The Unifyr Register Deal form has not been captured yet. Run the capture step "
-                      "(SKILL.md, Setup step 3) before mapping or filling.")
+                      "(test-data/README.md) before mapping or filling.")
         return rows, errors, warnings
     _check_fields(form["fields"], cfg, source, "", rows, errors, warnings)
     acct = (cfg.get("portal") or {}).get("new_account_form") or {}
@@ -268,24 +268,30 @@ def format_date(iso, fmt):
 
 
 def account_search_terms(name, domain=""):
-    """Ordered, de-duplicated search terms: the name, the name without legal suffixes and
-    punctuation, then the bare website domain. Account names are saved in different ways in
-    GitHub's CRM, so each term is tried until the partner confirms a candidate."""
+    """Ordered, de-duplicated search terms for the portal's account search, which matches a
+    substring of the saved name and treats capitalization unreliably. In order: the name, the
+    name in UPPERCASE, the name without legal suffixes, that in UPPERCASE, the name without any
+    punctuation, that in UPPERCASE, its first two distinctive words, then the bare website domain.
+    The skill stops at the first term that finds the account."""
     terms = []
     name = (name or "").strip()
     if name:
-        terms.append(name)
         words = re.sub(r"[^\w\s&-]", " ", name).split()
         while words and words[-1].lower().strip(".") in LEGAL_SUFFIXES:
             words.pop()
-        terms.append(" ".join(words))
+        stripped = " ".join(words)
+        bare = " ".join(re.sub(r"[^\w\s]", " ", stripped).split())
+        lead = [w for w in bare.split() if w.lower() not in {"the", "a", "an"}][:2]
+        terms += [name, name.upper(), stripped, stripped.upper(), bare, bare.upper()]
+        if len(lead) == 2 and len(bare.split()) > 2:
+            terms.append(" ".join(lead))
     host = re.sub(r"^[a-z]+://", "", (domain or "").strip().lower()).split("/")[0]
     host = host[4:] if host.startswith("www.") else host
     if host:
         terms.append(host)
     out = []
     for t in terms:
-        if t and t.lower() not in [o.lower() for o in out]:
+        if t and t not in out:
             out.append(t)
     return out
 

@@ -29,6 +29,8 @@ AIRPORTS = [
     ("DXB", "Dubai", "United Arab Emirates"), ("HND", "Haneda", "Japan"),
     ("SIN", "Changi", "Singapore"), ("ICN", "Incheon", "South Korea"),
     ("FRA", "Frankfurt", "Germany"), ("AMS", "Schiphol", "Netherlands"),
+    ("YYZ", "Pearson", "Canada"), ("MAD", "Barajas", "Spain"), ("ZRH", "Zurich", "Switzerland"),
+    ("SYD", "Kingsford Smith", "Australia"), ("DUB", "Dublin", "Ireland"), ("CPH", "Kastrup", "Denmark"),
 ]
 # Universal SaaS stages shared with the Salesforce seed: (label, probability). The script matches
 # stages by label and records their IDs at run time, because HubSpot generates IDs for new stages.
@@ -56,8 +58,8 @@ def build():
     companies, deals, contacts = [], [], []
     for i, (code, name, country) in enumerate(AIRPORTS):
         company = f"{code} - {name}"
-        stage = STAGES[i % len(STAGES)][0]
         plan = PLAN[i]
+        stage = plan.get("stage") or STAGES[i % len(STAGES)][0]
         area, close = plan["area"], plan["close_date"]
         month = calendar.month_name[int(close[5:7])]
         companies.append({"name": company, "domain": f"{code.lower()}-airport.example",
@@ -173,7 +175,9 @@ def main():
     stage_ids = ensure_stages(token)
     for d in deals:
         d["dealstage"] = stage_ids[d.pop("stage_label")]
-    company_ids = existing(token, "companies", "name", [c["name"] for c in companies])
+    # Match companies by domain, so a company renamed locally (for example for a demo) is updated, not duplicated.
+    by_domain = existing(token, "companies", "domain", [c["domain"] for c in companies])
+    company_ids = {c["name"]: by_domain[c["domain"]] for c in companies if c["domain"] in by_domain}
     new = [c for c in companies if c["name"] not in company_ids]
     if new:
         for r in call("POST", "/crm/v3/objects/companies/batch/create", token,

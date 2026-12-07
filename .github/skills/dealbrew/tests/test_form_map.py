@@ -174,12 +174,17 @@ class ServicesFormTests(unittest.TestCase):
 
     def test_account_search_terms(self):
         self.assertEqual(fm.account_search_terms("Contoso Beans, Inc.", "https://www.contoso-beans.example/"),
-                         ["Contoso Beans, Inc.", "Contoso Beans", "contoso-beans.example"])
-        self.assertEqual(fm.account_search_terms("Fable & Pine GmbH", ""), ["Fable & Pine GmbH", "Fable & Pine"])
-        self.assertEqual(fm.account_search_terms("Northwind", "northwind.example"), ["Northwind", "northwind.example"])
+                         ["Contoso Beans, Inc.", "CONTOSO BEANS, INC.", "Contoso Beans", "CONTOSO BEANS",
+                          "contoso-beans.example"])
+        # A variant name is rescued by the suffix-stripped UPPERCASE term, before the punctuation-free terms.
+        terms = fm.account_search_terms("Fable & Pine Roasters, LLC", "")
+        self.assertEqual(terms[:4], ["Fable & Pine Roasters, LLC", "FABLE & PINE ROASTERS, LLC",
+                                     "Fable & Pine Roasters", "FABLE & PINE ROASTERS"])
+        self.assertEqual(terms[4:], ["Fable Pine Roasters", "FABLE PINE ROASTERS", "Fable Pine"])
+        self.assertEqual(fm.account_search_terms("NORTHWIND", "northwind.example"), ["NORTHWIND", "northwind.example"])
         result = fm.fill(self.cfg, [services_deal(customer_domain="contoso-beans.example")])[0]
         acct = next(v for v in result["fields"] if v["label"] == "Customer Account")
-        self.assertEqual(acct["search_terms"], ["Contoso Beans", "contoso-beans.example"])
+        self.assertEqual(acct["search_terms"], ["Contoso Beans", "CONTOSO BEANS", "contoso-beans.example"])
 
     def test_new_account_values(self):
         deal = services_deal(customer_domain="contoso-beans.example", customer_address="1 Example Street",

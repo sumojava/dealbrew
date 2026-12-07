@@ -168,7 +168,7 @@ DEFAULT_GITHUB_FILTER = {
 
 
 def classify(deal, cfg):
-    """Return (flag, reason): register, review, or skip. See SKILL.md "Which deals go to GitHub"."""
+    """Return (flag, reason): register, review, or skip. See SKILL.md "GitHub deal rules"."""
     rules = {**DEFAULT_GITHUB_FILTER, **(cfg.get("github_filter") or {})}
     if not rules["enabled"]:
         return "register", "GitHub filter disabled"

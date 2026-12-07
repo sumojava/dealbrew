@@ -1,5 +1,5 @@
 {
-  "_comment": "Shared by the Salesforce and HubSpot seeds. Deal i uses stage STAGES[i % 7]. Blank vendor exercises the review/skip rules. Each deal has one fictional contact (email is first.last@<company domain>) and a seat count for the Unifyr form.",
+  "_comment": "Shared by the Salesforce and HubSpot seeds. Deal i uses its \"stage\" if set, else STAGES[i % 7]. Deals 20 and later are GitHub deals at the example milestone, so a demo has several deals to register. Blank vendor exercises the review/skip rules. Each deal has one fictional contact (email is first.last@<company domain>) and a seat count for the Unifyr form.",
   "deals": [
     {
       "vendor": "AWS",
@@ -240,6 +240,84 @@
         "title": "Head of Security"
       },
       "seats": 130
+    },
+    {
+      "vendor": "GitHub",
+      "area": "GHAS Rollout",
+      "summary": "GitHub Advanced Security rollout: code scanning, secret scanning, and Dependabot across 400 repositories.",
+      "close_date": "2027-02-12",
+      "stage": "Negotiation",
+      "contact": {
+        "first": "Rowan",
+        "last": "Pemberton",
+        "title": "Director of Platform Engineering"
+      },
+      "seats": 400
+    },
+    {
+      "vendor": "GitHub",
+      "area": "GitHub Enterprise Cloud Migration",
+      "summary": "Bitbucket to GitHub Enterprise Cloud migration with EMU and SSO.",
+      "close_date": "2027-03-05",
+      "stage": "Negotiation",
+      "contact": {
+        "first": "Iris",
+        "last": "Vandermeer",
+        "title": "Head of Developer Experience"
+      },
+      "seats": 900
+    },
+    {
+      "vendor": "GitHub",
+      "area": "GitHub Copilot Enablement",
+      "summary": "GitHub Copilot enablement: pilot, training, and adoption metrics for 600 developers.",
+      "close_date": "2026-10-20",
+      "stage": "Closed Won",
+      "contact": {
+        "first": "Devon",
+        "last": "Okafor",
+        "title": "Engineering Manager"
+      },
+      "seats": 600
+    },
+    {
+      "vendor": "GitHub",
+      "area": "GitHub Actions Modernization",
+      "summary": "Jenkins to GitHub Actions migration with reusable workflows and OIDC to cloud.",
+      "close_date": "2027-01-29",
+      "stage": "Negotiation",
+      "contact": {
+        "first": "Priya",
+        "last": "Raman",
+        "title": "Vice President of Engineering"
+      },
+      "seats": 350
+    },
+    {
+      "vendor": "GitHub",
+      "area": "GitHub Advanced Security Assessment",
+      "summary": "GitHub Advanced Security assessment and remediation workshop.",
+      "close_date": "2026-08-14",
+      "stage": "Closed Won",
+      "contact": {
+        "first": "Jonah",
+        "last": "Whitlock",
+        "title": "Security Engineering Lead"
+      },
+      "seats": 150
+    },
+    {
+      "vendor": "GitHub",
+      "area": "GitHub Enterprise Server to Cloud Migration",
+      "summary": "GitHub Enterprise Server to GitHub Enterprise Cloud migration and Actions runner setup.",
+      "close_date": "2026-11-20",
+      "stage": "Closed Won",
+      "contact": {
+        "first": "Saoirse",
+        "last": "Callaghan",
+        "title": "Chief Technology Officer"
+      },
+      "seats": 1200
     }
   ]
 }

@@ -272,6 +272,90 @@
       "Amount": 285000,
       "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete. Migration from a legacy on-prem source control platform to GitHub Enterprise Cloud.",
       "Seats__c": 130
+    },
+    {
+      "attributes": {
+        "type": "Opportunity",
+        "referenceId": "OppRef20"
+      },
+      "Name": "Roast Curve Analytics - Services - 2027 February - GHAS Rollout",
+      "AccountId": "@AccRef20",
+      "StageName": "Negotiation",
+      "CloseDate": "2027-02-12",
+      "Amount": 185000,
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete. GitHub Advanced Security rollout: code scanning, secret scanning, and Dependabot across 400 repositories.",
+      "Vendor__c": "GitHub",
+      "Seats__c": 400
+    },
+    {
+      "attributes": {
+        "type": "Opportunity",
+        "referenceId": "OppRef21"
+      },
+      "Name": "Crema Logistics - Services - 2027 March - GitHub Enterprise Cloud Migration",
+      "AccountId": "@AccRef21",
+      "StageName": "Negotiation",
+      "CloseDate": "2027-03-05",
+      "Amount": 260000,
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete. Bitbucket to GitHub Enterprise Cloud migration with EMU and SSO.",
+      "Vendor__c": "GitHub",
+      "Seats__c": 900
+    },
+    {
+      "attributes": {
+        "type": "Opportunity",
+        "referenceId": "OppRef22"
+      },
+      "Name": "Tamper Bank - Services - 2026 October - GitHub Copilot Enablement",
+      "AccountId": "@AccRef22",
+      "StageName": "Closed Won",
+      "CloseDate": "2026-10-20",
+      "Amount": 95000,
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete. GitHub Copilot enablement: pilot, training, and adoption metrics for 600 developers.",
+      "Vendor__c": "GitHub",
+      "Seats__c": 600
+    },
+    {
+      "attributes": {
+        "type": "Opportunity",
+        "referenceId": "OppRef23"
+      },
+      "Name": "Portafilter Health - Services - 2027 January - GitHub Actions Modernization",
+      "AccountId": "@AccRef23",
+      "StageName": "Negotiation",
+      "CloseDate": "2027-01-29",
+      "Amount": 140000,
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete. Jenkins to GitHub Actions migration with reusable workflows and OIDC to cloud.",
+      "Vendor__c": "GitHub",
+      "Seats__c": 350
+    },
+    {
+      "attributes": {
+        "type": "Opportunity",
+        "referenceId": "OppRef24"
+      },
+      "Name": "Grindhouse Games - Services - 2026 August - GitHub Advanced Security Assessment",
+      "AccountId": "@AccRef24",
+      "StageName": "Closed Won",
+      "CloseDate": "2026-08-14",
+      "Amount": 45000,
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete. GitHub Advanced Security assessment and remediation workshop.",
+      "Vendor__c": "GitHub",
+      "Seats__c": 150
+    },
+    {
+      "attributes": {
+        "type": "Opportunity",
+        "referenceId": "OppRef25"
+      },
+      "Name": "Dosing Cup Insurance - Services - 2026 November - GitHub Enterprise Server to Cloud Migration",
+      "AccountId": "@AccRef25",
+      "StageName": "Closed Won",
+      "CloseDate": "2026-11-20",
+      "Amount": 310000,
+      "Description": "SEED TEST DATA (dealbrew). Fictional; safe to delete. GitHub Enterprise Server to GitHub Enterprise Cloud migration and Actions runner setup.",
+      "Vendor__c": "GitHub",
+      "Seats__c": 1200
     }
   ]
 }
