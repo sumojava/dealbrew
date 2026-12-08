@@ -14,7 +14,7 @@ This file is self-contained. Everything you need is below: the procedure first, 
 
 ## Safety rules (always apply)
 
-1. **Credentials.** Never ask for, type, read, print, log, or save passwords, MFA codes, cookies, session tokens, or API tokens. The partner signs in to the portal themselves in the browser window. CRM tokens come only from environment variables (`HUBSPOT_ACCESS_TOKEN`, `SF_ACCESS_TOKEN`, `SF_INSTANCE_URL`), referenced as `$VAR` in commands; never echo them.
+1. **Credentials.** Never ask for, type, read, print, log, or save passwords, MFA codes, cookies, session tokens, or API tokens. The partner signs in to the portal themselves in the browser window. Each of your shell commands runs in a fresh shell, so a variable the partner exports in their own Terminal never reaches you. Read the CRM credential inside every command that needs it: the HubSpot key from the macOS Keychain (see "HubSpot"), Salesforce through the `sf` CLI's saved login (see "Salesforce"). Pass the key straight to curl as `$HUBSPOT_ACCESS_TOKEN`; never echo it, and never ask for it in chat.
 2. **Submit only after one batch confirmation.** By default (`submit_mode: submit`) you submit deals completely; you never save drafts. Every Submit goes straight into GitHub's live deal-registration queue, and "Updates & Notes" syncs to GitHub's CRM. Before clicking any Submit Deal or Request New Account Submit button, show the Step 4 preview and the Step 5 account table and get the partner's explicit yes to "Submit these N deals to GitHub?" for exactly that batch in this conversation. If anything changes after that yes (a validation message, a portal error, a form difference, or a value you had to change), stop and ask again for that deal. Never click Save as Draft.
 3. **Read-only CRM.** Only send GET requests and HubSpot search POSTs. Never create, update, or delete CRM records.
 4. **Local files only.** Keep config, ledger, and run files under `~/.dealbrew/`. Never write them into a git repository or any folder inside one.
@@ -55,7 +55,7 @@ Ask one question at a time. After each answer, write it into `~/.dealbrew/config
    | Option | How it works |
    |--------|--------------|
    | (a) CSV | Export a report from the CRM and drop or attach it in the chat. You clean it (see "CSV handling"). No credentials. |
-   | (b) HubSpot or Salesforce | Read the CRM directly, read-only. The partner sets the token environment variables (see "HubSpot" and "Salesforce"). They can also paste one deal's link. |
+   | (b) HubSpot or Salesforce | Read the CRM directly, read-only. HubSpot: the partner stores a service key in the macOS Keychain once (see "HubSpot"). Salesforce: the partner signs in once with `sf org login web`; ask for the alias and save it as `salesforce.target_org` (see "Salesforce"). They can also paste one deal's link. |
    | (c) Slack, headless | **Planned, not built.** A channel where the partner pastes a CRM link and says "deal reg this". Tell them it is not available yet. |
 
 7. **Submit mode.** Explain the modes. Keep `submit` (one batch confirmation, then dealbrew submits each deal completely) unless they want to click Submit Deal themselves (`handoff`) or are testing (`cancel`).
@@ -276,21 +276,30 @@ Normalized fields, with default CRM sources. Partners change these in `field_map
 
 ## HubSpot
 
-**Auth.** The partner creates a HubSpot service key (Development > Keys > Service keys; some accounts show it under Settings > Integrations > Service Keys) with read scopes `crm.objects.deals.read`, `crm.objects.companies.read`, `crm.objects.contacts.read`. Legacy private-app tokens also work. The token must be in `HUBSPOT_ACCESS_TOKEN` in the environment your shell commands run in. To load it without printing it or saving it to history:
+**Auth.** The partner creates a HubSpot service key (Development > Keys > Service keys; some accounts show it under Settings > Integrations > Service Keys) with read scopes `crm.objects.deals.read`, `crm.objects.companies.read`, `crm.objects.contacts.read`. Legacy private-app tokens also work.
+
+On a Mac, the partner stores the key once, in their own Terminal (not through you). The command prompts for the key, so it stays out of shell history; `-U` replaces an earlier key:
 
 ```bash
-read -rs HUBSPOT_ACCESS_TOKEN && export HUBSPOT_ACCESS_TOKEN
+security add-generic-password -U -a "$USER" -s dealbrew-hubspot -w
 ```
 
-On macOS the partner can instead keep it in Keychain and add to their shell profile: `export HUBSPOT_ACCESS_TOKEN=$(security find-generic-password -s dealbrew-hubspot -w)`.
+Start **every** HubSpot command with this line, in the same command as the curl call. An already exported `HUBSPOT_ACCESS_TOKEN` wins, for hosts that pass one through:
 
-**Check the target** (read-only): `curl -s -H "Authorization: Bearer $HUBSPOT_ACCESS_TOKEN" https://api.hubapi.com/account-info/v3/details`. Confirm the portal with the partner before reading deals.
+```bash
+HUBSPOT_ACCESS_TOKEN="${HUBSPOT_ACCESS_TOKEN:-$(security find-generic-password -s dealbrew-hubspot -w 2>/dev/null)}"
+```
+
+If it comes back empty (test with `[ -n "$HUBSPOT_ACCESS_TOKEN" ]`, which prints nothing), stop and show the partner the storage command above. Never ask for the key in chat. Without a Keychain (Windows or Linux), the partner exports `HUBSPOT_ACCESS_TOKEN` before starting Copilot CLI from that same terminal, or uses a CSV.
+
+**Check the target** (read-only, after the key line above): `curl -s -H "Authorization: Bearer $HUBSPOT_ACCESS_TOKEN" https://api.hubapi.com/account-info/v3/details`. Confirm the portal with the partner before reading deals.
 
 **Stage IDs** (milestone values are IDs, not labels): `GET https://api.hubapi.com/crm/v3/pipelines/deals`.
 
 **Deals at the milestone** (search is read-only even though it is a POST; page with `after` from `paging.next.after`):
 
 ```bash
+HUBSPOT_ACCESS_TOKEN="${HUBSPOT_ACCESS_TOKEN:-$(security find-generic-password -s dealbrew-hubspot -w 2>/dev/null)}"
 curl -s -X POST https://api.hubapi.com/crm/objects/2026-09/deals/search \
   -H "Authorization: Bearer $HUBSPOT_ACCESS_TOKEN" -H "Content-Type: application/json" \
   -d '{"filterGroups":[{"filters":[{"propertyName":"dealstage","operator":"IN","values":["<stage id>"]}]}],
@@ -303,6 +312,7 @@ Add any mapped deal properties (vendor, seats) to `properties`. If the date-vers
 **Associated company and contact** (first association wins):
 
 ```bash
+HUBSPOT_ACCESS_TOKEN="${HUBSPOT_ACCESS_TOKEN:-$(security find-generic-password -s dealbrew-hubspot -w 2>/dev/null)}"
 curl -s -X POST https://api.hubapi.com/crm/associations/2026-09/deals/companies/batch/read \
   -H "Authorization: Bearer $HUBSPOT_ACCESS_TOKEN" -H "Content-Type: application/json" \
   -d '{"inputs":[{"id":"<deal id>"}]}'
@@ -318,19 +328,23 @@ Use `deals/contacts` and `contacts/search` with `firstname`, `lastname`, `email`
 
 ## Salesforce
 
-**Auth.** A user with read access to Opportunity, Account, Contact, and OpportunityContactRole. With the Salesforce CLI:
+**Auth.** A user with read access to Opportunity, Account, Contact, and OpportunityContactRole, and the Salesforce CLI (`sf`). The partner signs in once, in their own Terminal or when you run it (a browser window opens):
 
 ```bash
 sf org login web --alias <alias>
-export SF_INSTANCE_URL=$(sf org display --target-org <alias> --json | python3 -c 'import json,sys;print(json.load(sys.stdin)["result"]["instanceUrl"])')
-export SF_ACCESS_TOKEN=$(sf org auth show-access-token --target-org <alias> --json | python3 -c 'import json,sys;print(json.load(sys.stdin)["result"]["accessToken"])')
 ```
 
-Recent CLI versions redact the token in `sf org display`, so use `sf org auth show-access-token`. A connected app with OAuth also works; set the same two variables.
+Save the alias as `salesforce.target_org`. Every query then runs through the CLI, which uses its saved login and refreshes the access token itself, so no token ever appears in a command.
 
-**Check the target:** `echo "$SF_INSTANCE_URL"` and confirm it with the partner. Never point this at an org whose data they are not allowed to share with GitHub.
+**Check the target** (prints only the username and org URL; never print the full output, which includes the access token):
 
-**Deals at the milestone** (URL-encode the SOQL; follow `nextRecordsUrl` while `done` is false):
+```bash
+sf org display --target-org <alias> --json | python3 -c 'import json,sys;r=json.load(sys.stdin)["result"];print(r["username"], r["instanceUrl"])'
+```
+
+Confirm it with the partner. Never point this at an org whose data they are not allowed to share with GitHub.
+
+**Deals at the milestone:**
 
 ```sql
 SELECT Id, Name, Amount, CloseDate, StageName, Description, Owner.Name, Owner.Email,
@@ -342,11 +356,12 @@ FROM Opportunity WHERE StageName IN ('<stage>', '<stage>')
 ```
 
 ```bash
-curl -s -G "$SF_INSTANCE_URL/services/data/v60.0/query" \
-  -H "Authorization: Bearer $SF_ACCESS_TOKEN" --data-urlencode "q=<SOQL>"
+sf data query --target-org <alias> --json --query "<SOQL on one line>"
 ```
 
-Add mapped custom fields (for example `Vendor__c`, `Seats__c`). For one record, replace the WHERE clause with `WHERE Id = '<id>'`. A 401 or `INVALID_SESSION_ID` means the token expired; the partner refreshes it.
+Records are in `result.records`; the contact is in `OpportunityContactRoles.records[0].Contact` (absent when the deal has no contact role). The CLI fetches every page itself; above 10,000 records, narrow the milestone or date range.
+
+Add mapped custom fields (for example `Vendor__c`, `Seats__c`). For one record (a pasted link), use the same query with `WHERE Id = '<id>'`. If the CLI reports an expired or missing login, the partner reruns `sf org login web --alias <alias>`.
 
 ## Pasted CRM links
 
@@ -400,6 +415,7 @@ Report recipes to suggest: Salesforce report type "Opportunities with Contact Ro
   "keyword_map_extra": {},
   "value_map_extra": {},
   "hubspot": {"portal_id": ""},
+  "salesforce": {"target_org": "<alias>"},
   "submit_mode": "submit"
 }
 ```
@@ -432,8 +448,9 @@ Then set the Playwright MCP server's command to that `playwright-mcp` path inste
 
 | Symptom | Action |
 |---------|--------|
-| A token environment variable is empty | Ask the partner to set it in their shell (see HubSpot or Salesforce), then retry |
-| HubSpot or Salesforce 401 | Token expired or missing scopes; the partner refreshes it |
+| HubSpot key is empty | Stop. Show the partner the `security add-generic-password` command from "HubSpot"; never ask for the key in chat |
+| HubSpot 401 | The stored key is wrong, revoked, or missing scopes; the partner stores a new one with the same command |
+| Salesforce login expired or not found | The partner runs `sf org login web --alias <alias>`, then retry |
 | No deals returned | Check the milestone values; HubSpot stages are IDs, not labels |
 | Sign-in fails, CAPTCHA, or access denied | Stop (safety rule 6) |
 | Playwright MCP fails to start with "MCP lifecycle negotiation did not complete within 60000 ms" | See "Playwright MCP prerequisite" |

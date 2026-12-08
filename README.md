@@ -11,7 +11,7 @@ A run, step by step:
 1. **Setup interview (first run only).** One question at a time: where your deals live, how your fields map, which stage is your milestone, how to spot GitHub deals, your form defaults, and the submit mode. Answers go to `~/.dealbrew/config.json`. It ends with a dry run; nothing is filled or saved during setup.
 2. **Gets the deals** from one of four places:
    - **CSV:** export a report from your CRM and drop the file into the Copilot app. dealbrew cleans it (blank rows, duplicates, missing IDs, stray spaces, amount and date formats) and shows you what it changed.
-   - **Salesforce or HubSpot:** a connection that only reads, using a token you set in your own shell.
+   - **Salesforce or HubSpot:** a connection that only reads. On a Mac, your HubSpot key stays in your Keychain and dealbrew reads it inside each command; Salesforce uses your saved Salesforce CLI sign in.
    - **One deal from a link:** paste a Salesforce Opportunity link or a HubSpot deal link. dealbrew tells you the deal's stage and asks before continuing if it is not at your milestone.
 3. **Filters to your milestone and flags GitHub deals.** Deals at your milestone stage or stages are kept. Each is marked `register`, `review`, or `skip`, with a reason (see below). Deals already in your ledger are skipped. You pick which ready deals to register and decide each `review` deal yourself.
 4. **Previews every form value.** For each deal, one table shows all 17 Services form fields, the value dealbrew will use, and where it came from. A deal missing a required value is blocked until you supply it in chat or fix the source. You confirm the product and service checkboxes.
@@ -154,7 +154,7 @@ If the customer's account is already in GitHub's CRM, the portal's account searc
 
 ## Safety
 
-- **You sign in.** dealbrew never asks for, types, or stores passwords, MFA codes, cookies, or session tokens. CRM tokens come only from environment variables.
+- **You sign in.** dealbrew never asks for, types, or stores passwords, MFA codes, cookies, or session tokens. CRM keys never pass through the chat: the HubSpot key is read from your Keychain inside each command, and Salesforce queries run through the Salesforce CLI with the sign in you saved.
 - **Dry run first.** Nothing is filled until you approve the preview of every form field.
 - **One confirmation, then full submission.** The default `submit_mode` is `submit`. After the preview and the account table, dealbrew asks once: "Submit these N deals to GitHub?" On yes, it fills each form and clicks Submit Deal, plus the Request New Account Submit for deals that need a new account. A submitted deal goes straight to GitHub's live registration queue. dealbrew stops and asks if it sees any validation message, portal error, or form difference. It never saves drafts. Optional modes: `handoff` (dealbrew fills the form and you click Submit Deal) and `cancel` (fill, then Cancel; for demos and tests).
 - **CRM access only reads.** dealbrew never changes CRM records.
@@ -167,8 +167,8 @@ The first run walks you through setup. In short:
 | Source | What you need |
 |--------|---------------|
 | CSV (recommended) | Nothing. Export a report with one row per deal, ideally using the [template](.github/skills/dealbrew/deals_template.csv) columns, and drop it in the chat. |
-| Salesforce | The Salesforce CLI (`sf`). Sign in with `sf org login web`, then export `SF_INSTANCE_URL` and `SF_ACCESS_TOKEN` in the shell Copilot uses. |
-| HubSpot | A HubSpot service key with read scopes for deals, companies, and contacts, exported as `HUBSPOT_ACCESS_TOKEN`. |
+| Salesforce | The Salesforce CLI (`sf`). Sign in once with `sf org login web --alias <alias>` and give dealbrew the alias. Queries run through the CLI, which renews your access token itself. If the sign in expires, run the same command again. |
+| HubSpot | A HubSpot service key with read scopes for deals, companies, and contacts. On a Mac, store it once in Terminal with `security add-generic-password -U -a "$USER" -s dealbrew-hubspot -w` (it prompts for the key, so the key stays out of your shell history). On Windows or Linux, export `HUBSPOT_ACCESS_TOKEN` before starting Copilot CLI from that terminal, or use a CSV. |
 
 `SKILL.md` has the exact commands and API calls for each.
 
@@ -176,7 +176,7 @@ The first run walks you through setup. In short:
 
 The rest of `.github/skills/dealbrew/` is optional. `SKILL.md` does not need it.
 
-- `scripts/`: Python 3.9+ helpers that do the same steps from the command line (`extract_deals.py`, `clean_csv.py`, `form_map.py`, `ledger.py`, `setup_check.py`). They use the full config format in `config.example.json`.
+- `scripts/`: Python 3.9+ helpers that do the same steps from the command line (`extract_deals.py`, `clean_csv.py`, `form_map.py`, `ledger.py`, `setup_check.py`). They use the full config format in `config.example.json`. Because you run them from your own terminal, they read `HUBSPOT_ACCESS_TOKEN`, or `SF_INSTANCE_URL` and `SF_ACCESS_TOKEN`, from your environment (for example `export SF_ACCESS_TOKEN=$(sf org auth show-access-token --target-org <alias> --json | python3 -c 'import json,sys;print(json.load(sys.stdin)["result"]["accessToken"])')`).
 - `examples/`: a deliberately messy CRM export, example configs for CSV, HubSpot, and Salesforce, and prompts you can copy.
 - `test-data/`: fictional seed data (26 companies, each with one services deal, contact, and account address) for a Salesforce Developer Edition org or a HubSpot test account. 7 are GitHub deals at the demo milestone (Negotiation or Closed Won), mixed with AWS, Microsoft, and deals with no vendor. To demo the path that finds an existing account, rename one or two seeded test accounts in your own CRM to a test account that already exists in your portal; the rest go to Request New Account. Never load seed data into a production org.
 - `API.md`: endpoint notes for building your own integration.
