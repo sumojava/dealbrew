@@ -32,15 +32,21 @@ If GitHub changes the form, Phase 3 detects it. Re-capture it without submitting
 Before the first real run, confirm you are pointed at the intended test account and that the extractor can read it. Both checks are read-only.
 
 1. Confirm the target:
-   - Salesforce: `echo "$SF_INSTANCE_URL"`. Developer Edition orgs use a `*.develop.my.salesforce.com` domain. Stop if it is a production or sandbox org you did not intend to use.
-   - HubSpot: `curl -s -H "Authorization: Bearer $HUBSPOT_ACCESS_TOKEN" https://api.hubapi.com/account-info/v3/details`. Check that `portalId` matches your test account.
+   - Salesforce: sign in once with `sf org login web --alias <alias>`, then run `sf org display --target-org <alias> --json | python3 -c 'import json,sys;r=json.load(sys.stdin)["result"];print(r["username"], r["instanceUrl"])'`. This prints only the username and instance URL, never the token. Developer Edition orgs use a `*.develop.my.salesforce.com` domain. Stop if it is a production or sandbox org you did not intend to use.
+   - HubSpot: store the key once with `security add-generic-password -U -a "$USER" -s dealbrew-hubspot -w` (it prompts, so the key stays out of shell history), then run `HUBSPOT_ACCESS_TOKEN="${HUBSPOT_ACCESS_TOKEN:-$(security find-generic-password -s dealbrew-hubspot -w 2>/dev/null)}"; curl -s -H "Authorization: Bearer $HUBSPOT_ACCESS_TOKEN" https://api.hubapi.com/account-info/v3/details`. Check that `portalId` matches your test account. Without Keychain, export `HUBSPOT_ACCESS_TOKEN` in your terminal instead.
 2. Create one or two fake deals in the test account at your milestone stage (for HubSpot, with an associated company), or load the optional seed data below.
-3. Run the extractor and check the counts:
+3. Run the extractor and check the counts. The helper scripts read credentials from environment variables, so set them in the same terminal first (they last only for that terminal session):
    ```bash
+   # Salesforce
+   export SF_INSTANCE_URL=$(sf org display --target-org <alias> --json | python3 -c 'import json,sys;print(json.load(sys.stdin)["result"]["instanceUrl"])')
+   export SF_ACCESS_TOKEN=$(sf org auth show-access-token --target-org <alias> --json | python3 -c 'import json,sys;print(json.load(sys.stdin)["result"]["accessToken"])')
+   # HubSpot
+   export HUBSPOT_ACCESS_TOKEN=$(security find-generic-password -s dealbrew-hubspot -w)
+
    python3 scripts/extract_deals.py --config config.json --source salesforce --out out/smoke.json
    python3 -c 'import json;d=json.load(open("out/smoke.json"));import collections;print(collections.Counter(x["github_flag"] for x in d["ready"]),len(d["skipped"]),"skipped")'
    ```
-   Use `--source hubspot` for HubSpot. A 401 means the token is missing or expired.
+   Use `--source hubspot` for HubSpot. A 401 means the token is missing or expired: for Salesforce, rerun `sf org login web --alias <alias>` and the exports above; for HubSpot, store the key again.
 
 ## Optional seed data (test accounts only)
 
