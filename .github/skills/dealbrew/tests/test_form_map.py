@@ -195,6 +195,24 @@ class ServicesFormTests(unittest.TestCase):
         acct = next(v for v in result["fields"] if v["label"] == "Customer Account")
         self.assertEqual(acct["search_terms"], ["Contoso Beans", "CONTOSO BEANS", "contoso-beans.example"])
 
+    def test_missing_account_fields_do_not_block_the_preview(self):
+        deal = services_deal(customer_address="", customer_city="", customer_country="",
+                             customer_industry="", customer_headcount="")
+        item = fm.fill(self.cfg, [deal])[0]
+        self.assertEqual(item["problems"], [])
+        self.assertTrue(item["new_account"]["problems"])
+        preview = fm.render_preview([item])
+        self.assertIn("Ready to fill.", preview)
+        self.assertNotIn("Blocked:", preview)
+        self.assertIn("Needed only if a new account is requested", preview)
+
+    def test_account_gaps_matter_only_for_new_accounts(self):
+        item = fm.fill(self.cfg, [services_deal(customer_city="")])[0]
+        self.assertEqual(fm.new_account_problems(item, "existing"), [])
+        self.assertEqual(fm.new_account_problems(item, "pick-one"), [])
+        flagged = fm.new_account_problems(item, "new account")
+        self.assertTrue(any('"City"' in p for p in flagged))
+
     def test_new_account_values(self):
         deal = services_deal(customer_domain="contoso-beans.example", customer_address="1 Example Street",
                              customer_city="Seattle", customer_country="United States",

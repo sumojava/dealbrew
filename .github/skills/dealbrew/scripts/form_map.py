@@ -409,6 +409,17 @@ def fill(cfg, deals):
     return out
 
 
+def new_account_problems(item, account_class):
+    """Request New Account gaps that matter for this deal.
+
+    The preview never blocks on account fields. Only after the account lookup classifies the deal as
+    "new account" do its missing or invalid Request New Account values need the partner's input.
+    """
+    if account_class != "new account":
+        return []
+    return list((item.get("new_account") or {}).get("problems") or [])
+
+
 def render_preview(result):
     """Markdown: one table per deal listing every Unifyr field and the value that would be entered."""
     notes = {"option_contains": "select the portal user whose option contains this",
@@ -433,14 +444,16 @@ def render_preview(result):
         out += ["", ("Blocked: " + "; ".join(d["problems"])) if d["problems"] else "Ready to fill.", ""]
         acct = d.get("new_account")
         if acct:
-            out += ["Request New Account (only if no search candidate fits; needs your confirmation):", "",
+            out += ["Request New Account (needed only if a new account is requested; does not block "
+                    "this deal):", "",
                     "| Field | Value |", "|---|---|"]
             for v in acct["fields"]:
                 label = v["label"] + (" *" if v.get("required") else "")
-                value = v["value"] or ("MISSING (required)" if v.get("required") else "-")
+                value = v["value"] or ("missing; needed only if a new account is requested"
+                                       if v.get("required") else "-")
                 out.append(f"| {label} | {str(value).replace('|', '/')} |")
-            out += ["", ("New account blocked: " + "; ".join(acct["problems"])) if acct["problems"]
-                    else "New account request ready if needed.", ""]
+            out += ["", ("Needed only if a new account is requested: " + "; ".join(acct["problems"]))
+                    if acct["problems"] else "New account request ready if needed.", ""]
     return "\n".join(out)
 
 

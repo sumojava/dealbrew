@@ -86,7 +86,7 @@ For each selected deal, build the value for every Unifyr field using "Services f
 | Unifyr field | Value | Note |
 |---|---|---|
 
-Notes include: "from CRM field X", "default", "expanded from CTO; confirm", "keywords: GHAS, migration; confirm", "chosen in portal" (Partner Sales Rep and Customer Account), or the reason a value is blocked. End each table with "Ready to fill." or "Blocked: <reasons>". Ask the partner to confirm GitHub Product(s) and GitHub Services. Blocked deals stay out until the partner fixes the data or the mapping. Save confirmed values to the run folder as `form_values.json`.
+Notes include: "from CRM field X", "default", "expanded from CTO; confirm", "keywords: GHAS, migration; confirm", "chosen in portal" (Partner Sales Rep and Customer Account), or the reason a value is blocked. End each table with "Ready to fill." or "Blocked: <reasons>". Ask the partner to confirm GitHub Product(s) and GitHub Services. Blocked deals stay out until the partner fixes the data or the mapping. Missing Request New Account values (address, city, country, industry, head count, website) never block a deal here: list them under the table as "needed only if a new account is requested", because the account lookup in Step 5 may find an existing account. Save confirmed values to the run folder as `form_values.json`.
 
 ### Step 5: Open the portal and look up accounts
 
@@ -99,7 +99,8 @@ Notes include: "from CRM field X", "default", "expanded from CTO; confirm", "key
    - **new account**: no rows after every term, or the partner said "none fits". The deal will use Request New Account.
 
    Show one batch table before filling anything: deal, company, term that matched, class, and for existing or pick-one only that deal's candidates. Record only the partner's choice per deal (the exact row text and the search term that found it) in `form_values.json`. Then click Cancel on this form. Nothing has been saved.
-5. **Batch confirmation (`submit` mode).** List the selected deals and which of them will also send a Request New Account, then ask once: "Submit these N deals to GitHub?" Continue to Step 6 only on an explicit yes. On no, offer `handoff` or stop.
+5. **New account details.** Only for deals classified as new account, check every Request New Account field (see "Request New Account") for a missing or invalid value. Ask the partner in chat for each one; never guess. A deal still missing a value stays out of the batch, with the reason. Existing and pick-one deals never need these fields.
+6. **Batch confirmation (`submit` mode).** List the selected deals and which of them will also send a Request New Account, then ask once: "Submit these N deals to GitHub?" Continue to Step 6 only on an explicit yes. On no, offer `handoff` or stop.
 
 ### Step 6: Fill each form
 
@@ -218,7 +219,7 @@ Customer Account is a ui-select inside `#accountUiSelect`. Clicking "Select box 
 
 ## Request New Account
 
-Use only when no account fits. The "Request New Account" link opens a modal, `form[name="accountForm"]`, with buttons Close and Submit. Its Submit sends an account request to GitHub (shown on GitHub's side as Account Pending), so it follows safety rule 2: in `submit` mode click it only for deals the batch confirmation listed as needing a new account; in `handoff` mode the partner clicks it; in `cancel` mode click Close.
+Use only when no account fits. These fields are needed only for deals classified as new account; Step 5 asks the partner for any missing value before the batch confirmation. The "Request New Account" link opens a modal, `form[name="accountForm"]`, with buttons Close and Submit. Its Submit sends an account request to GitHub (shown on GitHub's side as Account Pending), so it follows safety rule 2: in `submit` mode click it only for deals the batch confirmation listed as needing a new account; in `handoff` mode the partner clicks it; in `cancel` mode click Close.
 
 | Field | Control | Value source |
 |---|---|---|
@@ -271,7 +272,7 @@ Normalized fields, with default CRM sources. Partners change these in `field_map
 | customer_address / _city / _country | address, city, country | company `address`, `city`, `country` | `Account.BillingStreet`, `BillingCity`, `BillingCountry` |
 | customer_industry / customer_headcount | industry, employees | company `industry`, `numberofemployees` | `Account.Industry`, `NumberOfEmployees` |
 
-\* required on the deal. Contact fields and the account fields are needed by Unifyr (seats are optional); a deal missing them is blocked in the preview, not guessed, until the partner supplies the values in chat or fixes the source.
+\* required on the deal. Contact fields are needed by Unifyr (seats are optional); a deal missing them is blocked in the preview, not guessed, until the partner supplies the values in chat or fixes the source. The account fields (address, city, country, industry, employees, domain) are needed only for Request New Account: they never block the preview, and Step 5 asks for any that are missing only when the deal is classified as new account.
 
 ## HubSpot
 
