@@ -339,7 +339,7 @@ Save the alias as `salesforce.target_org`. Every query then runs through the CLI
 **Check the target** (prints only the username and org URL; never print the full output, which includes the access token):
 
 ```bash
-sf org display --target-org <alias> --json | python3 -c 'import json,sys;r=json.load(sys.stdin)["result"];print(r["username"], r["instanceUrl"])'
+sf org display --target-org <alias> --json | grep -E '"(username|instanceUrl)"'
 ```
 
 Confirm it with the partner. Never point this at an org whose data they are not allowed to share with GitHub.
