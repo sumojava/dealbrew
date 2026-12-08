@@ -6,15 +6,52 @@ dealbrew is a GitHub Copilot skill for GitHub services partners. It reads your d
 
 ## What it does
 
-1. **Reads deals** from one of three sources:
+A run, step by step:
+
+1. **Setup interview (first run only).** One question at a time: where your deals live, how your fields map, which stage is your milestone, how to spot GitHub deals, your form defaults, and the submit mode. Answers go to `~/.dealbrew/config.json`. It ends with a dry run; nothing is filled or saved during setup.
+2. **Gets the deals** from one of four places:
    - **CSV:** export a report from your CRM and drop the file into the Copilot app. dealbrew cleans it (blank rows, duplicates, missing IDs, stray spaces, amount and date formats) and shows you what it changed.
    - **Salesforce or HubSpot:** a connection that only reads, using a token you set in your own shell.
-   - **One deal from a link:** paste a Salesforce Opportunity link or a HubSpot deal link.
-2. **Filters to your milestone:** the CRM stage or stages that mean a deal is ready to register. You choose this for your own process.
-3. **Flags GitHub deals:** each deal is marked `register`, `review`, or `skip`, with a reason (see below).
-4. **Previews every Unifyr form field** for each deal, and blocks a deal that is missing a required value.
-5. **Looks up each customer account** in the portal, in one batch that only reads, and shows which deals match an existing GitHub account and which need a new account request.
-6. **Fills the form** in a browser window where you have signed in yourself, then hands the final click to you. dealbrew confirms the result in your deal list and records it in a local ledger.
+   - **One deal from a link:** paste a Salesforce Opportunity link or a HubSpot deal link. dealbrew tells you the deal's stage and asks before continuing if it is not at your milestone.
+3. **Filters to your milestone and flags GitHub deals.** Deals at your milestone stage or stages are kept. Each is marked `register`, `review`, or `skip`, with a reason (see below). Deals already in your ledger are skipped. You pick which ready deals to register and decide each `review` deal yourself.
+4. **Previews every form value.** For each deal, one table shows all 17 Services form fields, the value dealbrew will use, and where it came from. A deal missing a required value is blocked until you supply it in chat or fix the source. You confirm the product and service checkboxes.
+5. **You sign in to the portal.** dealbrew opens `https://portal.github.partners/` in a browser window and waits while you sign in yourself.
+6. **Looks up each customer account, reading only.** In one batch, it searches the portal's account list and shows a table: deals with an existing account, deals where you pick one of several candidates, and deals that need a new account. Nothing is saved.
+7. **One confirmation for the whole batch.** dealbrew asks once: "Submit these N deals to GitHub?" and lists which deals will also send a Request New Account.
+8. **Fills and submits each deal.** On yes, it fills each form, checks for validation messages, and clicks Submit Deal, plus Submit on Request New Account where needed. It stops and asks if it sees any validation message, portal error, or form difference.
+9. **Confirms and records.** It finds each deal in Browse all your Deals, reads its status and ID, and records the result in a local ledger (`~/.dealbrew/ledger.json`) so the deal is never registered twice. A summary table closes the run.
+
+Optional modes, set with `submit_mode`: `handoff` (dealbrew fills each form and you click Submit Deal) and `cancel` (fill, then Cancel; for demos and tests). The default is `submit`. dealbrew never saves drafts.
+
+## Required fields and mapping
+
+The Services form has 17 fields. All but Updates & Notes and # of Seats must have a value. "From your data" names the CSV column, HubSpot property, and Salesforce field dealbrew reads by default.
+
+| # | Form field | Required | Control | From your data (CSV / HubSpot / Salesforce) | How dealbrew fills it |
+|---|---|---|---|---|---|
+| 1 | Partner Sales Rep | Yes | Dropdown of your portal users, shown as Name (email). The first user is preselected, so it is never blank. | `partner_rep_email` / not read yet / `Owner.Email` | Picks the option containing the deal owner's email. HubSpot stores the owner as an ID that dealbrew does not read yet, so it asks which rep to pick. It also asks when no option matches. |
+| 2 | Customer Account | Yes | Searchable dropdown of GitHub's account list, with a Request New Account link | `company` / company `name` / `Account.Name` | Searches variations of the company name (see below). With no match, it uses Request New Account. |
+| 3 | Customer Contact Email | Yes | Text box, up to 255 characters | `contact_email` / contact `email` / `Contact.Email` | Copied. Must be a valid address. |
+| 4 | Customer Contact Title | Yes | Text box, 5 to 100 characters | `contact_title` / contact `jobtitle` / `Contact.Title` | Copied. Short titles such as CTO are expanded (Chief Technology Officer) and flagged for you to confirm. |
+| 5 | Customer Contact First Name | Yes | Text box | `contact_first_name` / contact `firstname` / `Contact.FirstName` | Copied. |
+| 6 | Customer Contact Last Name | Yes | Text box | `contact_last_name` / contact `lastname` / `Contact.LastName` | Copied. |
+| 7 | Deal Name | Yes | Text box, up to 255 characters | `deal_name` / `dealname` / `Name` | Copied. |
+| 8 | White label offerings used? | Yes | Yes or No | none | Default No; you can change it at setup. |
+| 9 | Incentive, campaign, or GTM program | Yes | Dropdown | none | Default None; you can change it at setup. |
+| 10 | Estimated Services Value (USD) | Yes | Number: digits, up to 2 decimals | `amount` / `amount` / `Amount` | Digits only, such as `120000`. A deal in another currency is blocked. |
+| 11 | Estimated PO Close Date | Yes | Date (`MMM d, yyyy`) | `close_date` / `closedate` / `CloseDate` | Typed in the portal's format. Past dates are accepted. |
+| 12 | Agreement End Date | Yes | Date (`MM/dd/yyyy`) | a field you map, if any | The mapped field, or close date plus 12 months (the offset is set at setup). |
+| 13 | Updates & Notes | No | Text | `description` / `description` / `Description` | Copied, or left blank. Anything here syncs to GitHub's CRM. |
+| 14 | GitHub Product(s) | Yes | Checkboxes | keywords in the deal name, description, and products | Ticked from keywords such as GHAS or GitHub Copilot; you confirm in the preview. |
+| 15 | GitHub Services | Yes | Checkboxes | keywords in the deal name, description, and products | Ticked from keywords such as migration or training; you confirm in the preview. |
+| 16 | Service Motion (whose invoice paper) | Yes | Dropdown | none | Default Service on Partner Paper. |
+| 17 | # of Seats | No | Number | `seats` / a custom property / a custom field | Optional for Services deals. Filled only when you have a value; otherwise left blank. If the portal ever rejects a blank value, dealbrew asks you for the number and never makes one up. |
+
+**Customer contact.** The contact is four text boxes, not a dropdown, and the form notes that GitHub's CRM requires contact information. dealbrew takes the contact from the CSV contact columns, the first contact associated with the HubSpot deal, or the primary contact role on the Salesforce Opportunity. A deal missing any contact value waits in the preview until you supply it.
+
+**New account requests.** When no existing account fits, dealbrew fills the Request New Account form from the account's address, city, country, industry, employee count, and website (`address`, `city`, `country`, `industry`, `employees`, `domain` in a CSV; the company record in HubSpot; the Account billing address, industry, and employee count in Salesforce). Missing values block the deal in the preview.
+
+**Mapping.** Setup proposes the default sources above for your CRM and asks about anything missing, such as contact title or a vendor field. CSV files that use the [template](.github/skills/dealbrew/deals_template.csv) column names need no mapping. Custom fields, such as a vendor or seats property, go in `field_maps` in `~/.dealbrew/config.json`.
 
 ## Install
 
