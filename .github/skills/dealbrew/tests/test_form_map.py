@@ -1,3 +1,4 @@
+import copy
 import json
 import os
 import sys
@@ -145,10 +146,18 @@ class ServicesFormTests(unittest.TestCase):
         self.assertEqual(v["GitHub Services"], ["POC/ Pilot"])
 
     def test_problems_block_the_deal(self):
-        _, problems = self.values(services_deal(currency="EUR", seats="", customer_contact_email=""))
+        _, problems = self.values(services_deal(currency="EUR", customer_contact_email=""))
         self.assertTrue(any("currency is EUR" in p for p in problems))
-        self.assertTrue(any("# of Seats" in p and "required" in p for p in problems))
         self.assertTrue(any("Customer Contact Email" in p for p in problems))
+
+    def test_seats_are_optional(self):
+        v, problems = self.values(services_deal(seats=""))
+        self.assertEqual(v["# of Seats this services engagement will influence"], "")
+        self.assertFalse(any("# of Seats" in p for p in problems))
+        cfg = copy.deepcopy(self.cfg)
+        cfg["field_maps"]["csv"].pop("seats", None)
+        _, errors, _ = fm.check(cfg, "csv")
+        self.assertFalse(any("# of Seats" in e for e in errors))
 
     def test_preview_lists_every_field(self):
         text = fm.render_preview(fm.fill(self.cfg, [services_deal()]))

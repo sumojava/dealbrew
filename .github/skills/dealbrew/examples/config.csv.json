@@ -79,10 +79,9 @@
       "Register a Services deal"
     ],
     "services_deal_type_id": "8a9982098623b8c301862b004f6400e7",
-    "submit_mode": "handoff",
-    "_submit_mode_comment": "handoff (default) fills the form and stops; the partner clicks Save as Draft or Submit Deal. Opt-in: draft and submit (dealbrew clicks after per-deal confirmation; Submit lands in GitHub's live deal-registration queue) and cancel (fill, then Cancel; demos and tests).",
+    "submit_mode": "submit",
+    "_submit_mode_comment": "submit (default): after one batch confirmation (\"Submit these N deals to GitHub?\"), dealbrew fills each form and clicks Submit Deal, plus the Request New Account Submit for deals that need a new account; it stops and asks on any validation message, portal error, or form difference. There is no draft mode. Optional: handoff (the partner clicks Submit Deal) and cancel (fill, then Cancel; demos and tests).",
     "submit_button_label": "Submit Deal",
-    "draft_button_label": "Save as Draft",
     "form": {
       "_comment": "Captured from the partner Services Register Deal form. Labels and options are exact, including spacing. Re-run form_map.py diff on each portal visit; if it reports changes, stop and re-map.",
       "captured": true,
@@ -352,7 +351,8 @@
           "source": "seats",
           "transform": "integer",
           "constraints": {},
-          "_comment": "Plain integer. The portal applies a range check whose limits are not known."
+          "optional_fill": true,
+          "_comment": "Optional for Services deals: fill a plain integer only when mapped, otherwise leave blank. The Dec 7 capture showed a required marker, so if the portal rejects a blank value, ask the partner for that deal's number; never invent one. The portal applies a range check whose limits are not known."
         }
       ]
     },

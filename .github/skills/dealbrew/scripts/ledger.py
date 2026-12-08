@@ -14,7 +14,7 @@ import json
 import os
 from datetime import datetime, timezone
 
-STATUSES = ["submitted", "draft", "failed", "skipped_by_user", "duplicate_in_portal"]
+STATUSES = ["submitted", "failed", "skipped_by_user", "duplicate_in_portal"]
 
 
 def record(path, key, status, portal_ref="", note=""):

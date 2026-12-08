@@ -1,6 +1,6 @@
 ---
 name: dealbrew
-description: "Partner-side deal registration in GitHub's Unifyr partner portal (portal.github.partners). Pulls deals that reached a partner-chosen milestone from a CSV export, HubSpot, or Salesforce, flags which ones belong to GitHub, shows a dry-run preview of every Unifyr form field, looks up each customer account, then uses the Playwright MCP browser tools to fill the Services deal registration form and hands the final Save as Draft or Submit click to the partner. USE FOR: dealbrew, register partner deals with GitHub in Unifyr, bulk deal registration from a CSV, register HubSpot or Salesforce deals at a milestone, register one deal from a pasted CRM link, first-time setup of Unifyr deal registration. DO NOT USE FOR: GitHub-side review or approval of registered deals, editing CRM records, bypassing portal login or access controls."
+description: "Partner-side deal registration in GitHub's Unifyr partner portal (portal.github.partners). Pulls deals that reached a partner-chosen milestone from a CSV export, HubSpot, or Salesforce, flags which ones belong to GitHub, shows a dry-run preview of every Unifyr form field, looks up each customer account, then uses the Playwright MCP browser tools to fill the Services deal registration form and, after one batch confirmation, submit each deal completely (no drafts). USE FOR: dealbrew, register partner deals with GitHub in Unifyr, bulk deal registration from a CSV, register HubSpot or Salesforce deals at a milestone, register one deal from a pasted CRM link, first-time setup of Unifyr deal registration. DO NOT USE FOR: GitHub-side review or approval of registered deals, editing CRM records, bypassing portal login or access controls."
 license: MIT
 ---
 
@@ -8,14 +8,14 @@ license: MIT
 
 > **Disclosure:** dealbrew is not from GitHub or Unifyr, and neither company endorses or supports it. It is a personal project from sumojava, used to make the partner side of deal registration easier. If partners had an open MCP server, or a CRM connection such as Crossbeam feeding the portal, this tool would be redundant.
 
-This skill registers a partner's GitHub services deals in GitHub's partner portal. It reads deals from a CSV, HubSpot, or Salesforce, keeps the ones at the partner's milestone that belong to GitHub, shows every form value for review, fills the Services deal form in a browser, and stops so the partner can click Save as Draft or Submit Deal themselves.
+This skill registers a partner's GitHub services deals in GitHub's partner portal. It reads deals from a CSV, HubSpot, or Salesforce, keeps the ones at the partner's milestone that belong to GitHub, shows every form value for review, fills the Services deal form in a browser, and after the partner confirms the batch once, submits each deal completely. It never saves drafts.
 
 This file is self-contained. Everything you need is below: the procedure first, then reference sections (form spec, account search, CRM endpoints, CSV rules, config, ledger). Optional helper scripts exist in the source repository (see "Optional helper scripts"), but nothing here requires them.
 
 ## Safety rules (always apply)
 
 1. **Credentials.** Never ask for, type, read, print, log, or save passwords, MFA codes, cookies, session tokens, or API tokens. The partner signs in to the portal themselves in the browser window. CRM tokens come only from environment variables (`HUBSPOT_ACCESS_TOKEN`, `SF_ACCESS_TOKEN`, `SF_INSTANCE_URL`), referenced as `$VAR` in commands; never echo them.
-2. **Final click belongs to the partner.** By default (`submit_mode: handoff`) you fill the form and stop. The partner clicks Save as Draft or Submit Deal. Every Submit goes straight into GitHub's live deal-registration queue, and "Updates & Notes" syncs to GitHub's CRM. Click a Save, Submit, or Request New Account Submit button yourself only in the opt-in modes below, and only after the partner confirms that specific deal in this conversation.
+2. **Submit only after one batch confirmation.** By default (`submit_mode: submit`) you submit deals completely; you never save drafts. Every Submit goes straight into GitHub's live deal-registration queue, and "Updates & Notes" syncs to GitHub's CRM. Before clicking any Submit Deal or Request New Account Submit button, show the Step 4 preview and the Step 5 account table and get the partner's explicit yes to "Submit these N deals to GitHub?" for exactly that batch in this conversation. If anything changes after that yes (a validation message, a portal error, a form difference, or a value you had to change), stop and ask again for that deal. Never click Save as Draft.
 3. **Read-only CRM.** Only send GET requests and HubSpot search POSTs. Never create, update, or delete CRM records.
 4. **Local files only.** Keep config, ledger, and run files under `~/.dealbrew/`. Never write them into a git repository or any folder inside one.
 5. **Customer data from GitHub.** Account search results in the portal are real GitHub customer records. Show the partner only the candidates for the deal at hand. Never write them to files, the ledger, logs, or saved screenshots. Store only the account the partner chose.
@@ -24,14 +24,13 @@ This file is self-contained. Everything you need is below: the procedure first, 
 
 ## Submit modes
 
-Set `submit_mode` in the config. Default `handoff`.
+Set `submit_mode` in the config. Default `submit`. There is no draft mode: saving drafts only adds a second pass, so dealbrew submits each deal completely.
 
 | Mode | What you do after filling a form |
 |------|----------------------------------|
-| `handoff` (default) | Stop and tell the partner the form is ready. They review it and click Save as Draft or Submit Deal (or Cancel). Then you confirm the result in the deal list and record it. |
-| `draft` (opt-in) | Ask "Save this deal as a draft?" for each deal; click Save as Draft only on yes. |
-| `submit` (opt-in) | Ask "Submit this deal to GitHub?" for each deal; click Submit Deal only on yes. |
-| `cancel` (opt-in, demos and tests) | Fill, show the values, then click Cancel. Nothing is saved; record nothing. |
+| `submit` (default) | After the partner says yes once to "Submit these N deals to GitHub?" for the selected batch, fill each form, click the Request New Account Submit when the deal needs a new account, then click Submit Deal. Stop and ask on any validation message, portal error, or form difference. |
+| `handoff` (optional) | Stop and tell the partner the form is ready. They review it and click Submit Deal (or Cancel). Then you confirm the result in the deal list and record it. |
+| `cancel` (optional, demos and tests) | Fill, show the values, then click Cancel. Nothing is saved; record nothing. Never click any Submit button in this mode. |
 
 ## Procedure
 
@@ -47,7 +46,7 @@ Ask one question at a time. After each answer, write it into `~/.dealbrew/config
 
 1. **Where do deals come from?** CSV export, HubSpot, or Salesforce. Sets `source`.
    Recommend CSV as the starting path for most partners: no credentials, dealbrew never connects to the CRM, and the partner controls which deals it sees. They save one CRM report filtered on their milestone stages, vendor = GitHub (if tracked), and a date range, include the CRM record ID, and export it weekly; overlap is safe because the ledger skips registered deals. Offer the column list in "CSV handling". A direct CRM connection is an upgrade for automation. dealbrew's own milestone and GitHub checks still run as a second pass.
-2. **Field mapping.** Show the table in "Deal fields and CRM mapping" with the defaults for their source. For a CSV, read the header row of their file and propose a column for each field. Ask about anything their CRM lacks, especially contact title, seats, and a vendor field. Ask how to set Agreement End Date: a CRM field, or close date plus N months (suggest 12).
+2. **Field mapping.** Show the table in "Deal fields and CRM mapping" with the defaults for their source. For a CSV, read the header row of their file and propose a column for each field. Ask about anything their CRM lacks, especially contact title and a vendor field. Do not ask for a seats field; seats are optional for Services deals. Ask how to set Agreement End Date: a CRM field, or close date plus N months (suggest 12).
 3. **Milestone.** "Which CRM field and which stage or stages mean a deal is ready to register with GitHub?" Do not choose for them. For HubSpot, look up the stage IDs for the labels they name (see "HubSpot").
 4. **Which deals are GitHub deals?** A vendor field and its GitHub value, product names in the deal, or "every deal is GitHub". See "GitHub deal rules".
 5. **Per-partner defaults.** Confirm white-label (default No), incentive or campaign (default None), and Service Motion (default "Service on Partner Paper").
@@ -59,7 +58,7 @@ Ask one question at a time. After each answer, write it into `~/.dealbrew/config
    | (b) HubSpot or Salesforce | Read the CRM directly, read-only. The partner sets the token environment variables (see "HubSpot" and "Salesforce"). They can also paste one deal's link. |
    | (c) Slack, headless | **Planned, not built.** A channel where the partner pastes a CRM link and says "deal reg this". Tell them it is not available yet. |
 
-7. **Submit mode.** Explain the modes. Keep `handoff` unless they ask otherwise.
+7. **Submit mode.** Explain the modes. Keep `submit` (one batch confirmation, then dealbrew submits each deal completely) unless they want to click Submit Deal themselves (`handoff`) or are testing (`cancel`).
 8. Finish with a dry run (Steps 2 to 4). Nothing is filled or saved during onboarding.
 
 ### Step 2: Get the deals
@@ -74,7 +73,7 @@ Normalize each deal into the fields in "Deal fields and CRM mapping". Save the r
 
 For each deal, in this order:
 
-1. **Ledger:** if `<source>:<source_id>` is in `~/.dealbrew/ledger.json` with status `submitted`, `draft`, or `duplicate_in_portal`, skip it ("already registered"). If the status is `failed` or `skipped_by_user`, ask before trying again.
+1. **Ledger:** if `<source>:<source_id>` is in `~/.dealbrew/ledger.json` with status `submitted`, `draft` (older runs only), or `duplicate_in_portal`, skip it ("already registered"). If the status is `failed` or `skipped_by_user`, ask before trying again.
 2. **GitHub flag:** apply "GitHub deal rules" to get `register`, `review`, or `skip` with a reason.
 3. **Validation:** required deal fields present (`deal_name`, `customer_company`, `amount`, `close_date`), amount numeric, currency USD (or blank, treated as USD), dates readable, emails valid.
 
@@ -100,6 +99,7 @@ Notes include: "from CRM field X", "default", "expanded from CTO; confirm", "key
    - **new account**: no rows after every term, or the partner said "none fits". The deal will use Request New Account.
 
    Show one batch table before filling anything: deal, company, term that matched, class, and for existing or pick-one only that deal's candidates. Record only the partner's choice per deal (the exact row text and the search term that found it) in `form_values.json`. Then click Cancel on this form. Nothing has been saved.
+5. **Batch confirmation (`submit` mode).** List the selected deals and which of them will also send a Request New Account, then ask once: "Submit these N deals to GitHub?" Continue to Step 6 only on an explicit yes. On no, offer `handoff` or stop.
 
 ### Step 6: Fill each form
 
@@ -111,21 +111,22 @@ For each deal, one at a time:
    - Customer Account: search the recorded term (see "Reliable search recipe") and select the recorded row. If it no longer appears, ask. For a new account, follow "Request New Account".
    - Dates: type the formatted value one character at a time (`browser_type` with `slowly: true`), then press Escape.
    - Checkboxes: tick each confirmed option. Leave preselected values that already match.
-3. Check validation: look for visible messages (for example "Please enter a valid email address" or "Please enter a value between 5 and 100 characters") and inputs with an `ng-invalid` class. Fix only with the partner's approval.
+   - # of Seats: fill only when the deal has a `seats` value. Otherwise leave it blank (see "Value rules").
+3. Check validation: look for visible messages (for example "Please enter a valid email address" or "Please enter a value between 5 and 100 characters") and inputs with an `ng-invalid` class. If any appear, do not submit; show them to the partner and fix only with their approval.
 4. Snapshot the form and show the partner the filled values.
 5. Finish according to `submit_mode`:
-   - `handoff`: say "The form for <deal> is filled. Please review it in the browser and click Save as Draft or Submit Deal (or Cancel). Tell me when you are done." Wait.
-   - `draft` / `submit`: ask the confirmation question; click the button only on yes.
+   - `submit`: if the form is clean and matches the confirmed preview, click Submit Deal. If anything differs, stop and ask about this deal.
+   - `handoff`: say "The form for <deal> is filled. Please review it in the browser and click Submit Deal (or Cancel). Tell me when you are done." Wait.
    - `cancel`: click Cancel.
 
 ### Step 7: Confirm and record
 
-1. After the partner (or you, in an opt-in mode) clicks Save as Draft or Submit Deal, take a snapshot. Capture any confirmation message or deal ID.
+1. After you (or the partner, in `handoff`) click Submit Deal, take a snapshot. Capture any confirmation message or deal ID.
 2. Open "Browse all your Deals" (`https://portal.github.partners/#/deals/`). Find the deal by its Deal Name and read its status and ID. Read only that deal's row.
-3. Write the ledger entry (see "Ledger"): `draft` if saved as draft, `submitted` if submitted, `skipped_by_user` if the partner cancelled or skipped, `duplicate_in_portal` if the portal says it already exists, `failed` if the portal rejected it. If the deal is not in the list and there was no confirmation, ask the partner what happened before recording.
+3. Write the ledger entry (see "Ledger"): `submitted` if submitted, `skipped_by_user` if the partner cancelled or skipped, `duplicate_in_portal` if the portal says it already exists, `failed` if the portal rejected it. If the deal is not in the list and there was no confirmation, ask the partner what happened before recording.
 4. Move to the next deal.
 
-After the last deal, show a summary table (deal, result, portal reference). Remind the partner to submit any drafts from "Browse all your Deals", and that GitHub reviews submitted registrations.
+After the last deal, show a summary table (deal, result, portal reference). Tell the partner that GitHub reviews submitted registrations.
 
 ---
 
@@ -139,7 +140,7 @@ After the last deal, show a summary table (deal, result, portal reference). Remi
   - "Register a Services deal" (`dealTypeId=8a9982098623b8c301862b004f6400e7`). **Supported.**
   - "Register Metered Opportunity". **Coming Soon; unavailable.**
   - "Browse all your Deals" (`/#/deals/`).
-- Services form buttons: Cancel, Save as Draft, Submit Deal. Cancel returns to `/#/deals` and saves nothing.
+- Services form buttons: Cancel, Save as Draft, Submit Deal. dealbrew never clicks Save as Draft. Cancel returns to `/#/deals` and saves nothing.
 - No public API for creating deal registrations is known. Use the form.
 
 ## Services form
@@ -164,7 +165,7 @@ Page "Register a New Deal" > "Deal Details". Fields in page order; * = required.
 | 14 | GitHub Product(s) * | checkboxes: GitHub Actions / GitHub Advanced Security / GitHub Advanced Security for Azure DevOps / GitHub Copilot / GitHub Enterprise Server / GitHub Enterprise Cloud / GitHub Enterprise-Managed User (EMU) | product keywords; partner confirms |
 | 15 | GitHub Services * | checkboxes: Consulting Services/ Assessment / Enablement/ Training / Implementation (Adoption/Deploy) / Hackathons/ Workshops / Managed/ Hosted Services / Migration Services / POC/ Pilot / Workflow Consultation | service keywords; partner confirms |
 | 16 | Who's Invoice Paper will this be delivered on? (Service Motion) * | select: Please Select... / Service on Partner Paper (preselected) / Service on GH Paper | default Service on Partner Paper |
-| 17 | # of Seats this services engagement will influence * | text with a range check (limits not captured) | `seats`, plain integer |
+| 17 | # of Seats this services engagement will influence * | text with a range check (limits not captured) | `seats`, plain integer, optional: fill only when mapped, otherwise leave blank (Value rules) |
 
 Control recipes that worked on the live form:
 
@@ -177,6 +178,7 @@ Control recipes that worked on the live form:
 ## Value rules
 
 - **Contact title expansion** (only when the title is shorter than 5 characters): CEO Chief Executive Officer; CTO Chief Technology Officer; CIO Chief Information Officer; CISO Chief Information Security Officer; CFO Chief Financial Officer; COO Chief Operating Officer; SVP Senior Vice President; EVP Executive Vice President; VP Vice President; Dir Director. Mark it "expanded; confirm".
+- **Seats:** optional for Services deals. Fill "# of Seats" only with a mapped plain integer; otherwise leave it blank and do not block the deal. The field showed a required marker in the Dec 7 capture, so if the portal rejects a blank value, ask the partner for that deal's number. Never invent one.
 - **Amount:** must be USD. Block a deal with another currency.
 - **Agreement End Date:** the mapped field, else `close_date` plus `agreement_end_offset_months` (default 12), same day of month (clamped to the month's last day).
 - **Keywords** (whole word or phrase, case-insensitive) in `deal_name`, `description`, and `products`:
@@ -216,7 +218,7 @@ Customer Account is a ui-select inside `#accountUiSelect`. Clicking "Select box 
 
 ## Request New Account
 
-Use only when no account fits. The "Request New Account" link opens a modal, `form[name="accountForm"]`, with buttons Close and Submit. Its Submit sends an account request to GitHub (shown on GitHub's side as Account Pending), so it follows safety rule 2: in `handoff` mode the partner clicks it; in other modes click it only after the partner confirms for that deal; in `cancel` mode click Close.
+Use only when no account fits. The "Request New Account" link opens a modal, `form[name="accountForm"]`, with buttons Close and Submit. Its Submit sends an account request to GitHub (shown on GitHub's side as Account Pending), so it follows safety rule 2: in `submit` mode click it only for deals the batch confirmation listed as needing a new account; in `handoff` mode the partner clicks it; in `cancel` mode click Close.
 
 | Field | Control | Value source |
 |---|---|---|
@@ -264,12 +266,12 @@ Normalized fields, with default CRM sources. Partners change these in `field_map
 | vendor | vendor | custom deal property, if any | custom field, if any (for example `Vendor__c`) |
 | partner_rep_name / partner_rep_email | partner_rep_name / partner_rep_email | deal owner (map if needed) | `Owner.Name` / `Owner.Email` |
 | customer_contact_first_name / _last_name / _email / _title | contact_first_name, contact_last_name, contact_email, contact_title | contact `firstname`, `lastname`, `email`, `jobtitle` | primary contact role `Contact.FirstName`, `LastName`, `Email`, `Title` |
-| seats | seats | custom deal property `seats` | custom field, for example `Seats__c` |
+| seats (optional) | seats (optional) | custom deal property, if any | custom field, if any (for example `Seats__c`) |
 | agreement_end_date | (optional) | (optional) | (optional) |
 | customer_address / _city / _country | address, city, country | company `address`, `city`, `country` | `Account.BillingStreet`, `BillingCity`, `BillingCountry` |
 | customer_industry / customer_headcount | industry, employees | company `industry`, `numberofemployees` | `Account.Industry`, `NumberOfEmployees` |
 
-\* required on the deal. Contact fields, seats, and the account fields are needed by Unifyr; a deal missing them is blocked in the preview, not guessed, until the partner supplies the values in chat or fixes the source.
+\* required on the deal. Contact fields and the account fields are needed by Unifyr (seats are optional); a deal missing them is blocked in the preview, not guessed, until the partner supplies the values in chat or fixes the source.
 
 ## HubSpot
 
@@ -369,9 +371,9 @@ If the header row uses these names, no mapping is needed (the partner can downlo
 
 `id,deal_name,company,domain,amount,currency,close_date,stage,vendor,description,products,partner_rep_name,partner_rep_email,contact_first_name,contact_last_name,contact_email,contact_title,seats,agreement_end_date,address,city,country,industry,employees`
 
-- Required for every deal: `deal_name`, `company`, `amount`, `close_date`, the four `contact_*` columns, and `seats`. `id` is strongly recommended (ledger matching).
+- Required for every deal: `deal_name`, `company`, `amount`, `close_date`, and the four `contact_*` columns. `id` is strongly recommended (ledger matching).
 - Used for checks and choices: `stage`, `vendor`, `description`, `products`, `domain`, `partner_rep_email`.
-- Optional: `currency` (blank means USD), `partner_rep_name`, `agreement_end_date`.
+- Optional: `currency` (blank means USD), `partner_rep_name`, `agreement_end_date`, `seats` (Services deals do not need it).
 - Only for Request New Account: `address`, `city`, `country`, `industry`, `employees`.
 
 Report recipes to suggest: Salesforce report type "Opportunities with Contact Roles", exported from Reports > Export > Details Only > .csv. HubSpot deals saved view, exported from view settings > Sharing > Export; that export carries only associated company and contact names and IDs, so ask for missing contact fields per deal.
@@ -397,7 +399,7 @@ Report recipes to suggest: Salesforce report type "Opportunities with Contact Ro
   "keyword_map_extra": {},
   "value_map_extra": {},
   "hubspot": {"portal_id": ""},
-  "submit_mode": "handoff"
+  "submit_mode": "submit"
 }
 ```
 
@@ -408,11 +410,11 @@ Report recipes to suggest: Salesforce report type "Opportunities with Contact Ro
 `~/.dealbrew/ledger.json`: one entry per deal, keyed `<source>:<source_id>`:
 
 ```json
-{"salesforce:<opportunity id>": {"status": "draft", "portal_ref": "<deal ID or confirmation text>",
+{"salesforce:<opportunity id>": {"status": "submitted", "portal_ref": "<deal ID or confirmation text>",
   "deal_name": "<deal name>", "recorded_at": "2027-01-15T18:04:00Z"}}
 ```
 
-Statuses: `submitted`, `draft`, `failed`, `skipped_by_user`, `duplicate_in_portal`. Do not store account search results in it.
+Statuses: `submitted`, `failed`, `skipped_by_user`, `duplicate_in_portal`. Ledgers from older versions may also hold `draft`; treat it like `submitted` when skipping. Do not store account search results in it.
 
 ## Playwright MCP prerequisite
 

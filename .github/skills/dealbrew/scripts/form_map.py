@@ -35,6 +35,8 @@ Mapping keys per form field (besides the captured label, required, control, opti
   offset_months   add N months to a YYYY-MM-DD value (agreement end = close date + N)
   value_map       {"crm value": "option"}
   default         used when the source is empty
+  optional_fill   true: fill only when a value exists; an empty value does not block the deal even
+                  if the portal marks the field required (used for # of Seats on Services deals)
   match           option_contains: pick the portal option that contains the value (an email);
                   search: type the value into a searchable select, pick only one confident match;
                   fill lists the search terms in order (name, name without legal suffixes, domain)
@@ -125,21 +127,23 @@ def _check_fields(fields, cfg, source, prefix, rows, errors, warnings):
         for k in keys:
             known = k in NORMALIZED_FIELDS or k in ("source", "source_id") or k in fmap
             crm = crm_field(cfg, source, k)
-            if not known:
+            if not known and f.get("optional_fill"):
+                warnings.append(f'"{label}": optional; source "{k}" is not mapped, so the field is left blank')
+            elif not known:
                 errors.append(f'"{label}": source "{k}" is not a normalized field and is not in field_maps.{source}')
             elif not crm and default == "" and k not in defaults and not f.get("multi"):
-                (errors if f.get("required") and not f.get("multi") else warnings).append(
+                (errors if blocks_when_empty(f) and not f.get("multi") else warnings).append(
                     f'"{label}": source "{k}" has no {source} field in field_maps.{source} and no default')
             if crm:
                 crms.append(crm)
         crm = ", ".join(crms)
-        if f.get("multi") and keys and not crms and f.get("required"):
+        if f.get("multi") and keys and not crms and blocks_when_empty(f):
             errors.append(f'"{label}": none of {keys} is mapped in field_maps.{source}')
         if f.get("multi") and keys and not f.get("keyword_map"):
             errors.append(f'"{label}": checkbox group needs a keyword_map from CRM text to options')
         if f.get("match", "") not in MATCHES:
             errors.append(f'"{label}": unknown match "{f.get("match")}"')
-        if f.get("required") and not keys and default == "":
+        if blocks_when_empty(f) and not keys and default == "":
             errors.append(f'"{label}": required by Unifyr but has no source and no default')
         if transform and transform not in TRANSFORMS and not transform.startswith("date:"):
             errors.append(f'"{label}": unknown transform "{transform}"')
@@ -354,6 +358,10 @@ def _apply(f, deal):
     return _expand(f, value)
 
 
+def blocks_when_empty(f):
+    return bool(f.get("required")) and not f.get("optional_fill")
+
+
 def _fill_fields(fields, deal, problems):
     values = []
     for f in fields:
@@ -362,7 +370,7 @@ def _fill_fields(fields, deal, problems):
         except ValueError as exc:
             value = ""
             problems.append(f'"{f["label"]}": could not transform: {exc}')
-        if f.get("required") and value in ("", []):
+        if blocks_when_empty(f) and value in ("", []):
             problems.append(f'"{f["label"]}": required but empty')
         for v in value if isinstance(value, list) else [value] if value else []:
             if f.get("options") and v not in f["options"]:
@@ -373,7 +381,8 @@ def _fill_fields(fields, deal, problems):
             problems.append(f'"{f["label"]}": deal currency is {deal.get("currency")}, the form wants {cur}; '
                             "convert the amount with the partner")
         entry = {"label": f["label"], "control": f.get("control", ""), "value": value,
-                 "required": bool(f.get("required")), "match": f.get("match", "")}
+                 "required": bool(f.get("required")), "optional_fill": bool(f.get("optional_fill")),
+                 "match": f.get("match", "")}
         raw = str(deal.get(f.get("source", "")) or "").strip()
         if f.get("expand") and raw and value != raw and raw.lower() not in {
                 str(k).lower() for k in (f.get("value_map") or {})}:
@@ -415,7 +424,9 @@ def render_preview(result):
                 note = "search in order: " + " / ".join(v["search_terms"]) + "; partner confirms a candidate"
             if v.get("expanded_from"):
                 note = f'expanded from "{v["expanded_from"]}"; confirm'
-            if v.get("required") and value == "":
+            if v.get("optional_fill") and value == "":
+                note = "optional; left blank (ask the partner only if the portal rejects it)"
+            elif v.get("required") and value == "":
                 note = "MISSING (required)"
             label = v["label"] + (" *" if v.get("required") else "")
             out.append(f"| {label} | {value.replace('|', '/') or '-'} | {note} |")

@@ -2,7 +2,7 @@
 
 > **Disclosure:** dealbrew is not from GitHub or Unifyr, and neither company endorses or supports it. It is a personal project from sumojava, used to make the partner side of deal registration easier. If partners had an open MCP server, or a CRM connection such as Crossbeam feeding the portal, this tool would be redundant.
 
-dealbrew is a GitHub Copilot skill for GitHub services partners. It reads your deals from a CSV export, HubSpot, or Salesforce, picks out the ones that belong to GitHub, and fills the Services deal registration form in the GitHub partner portal (Unifyr, `https://portal.github.partners/`) in a browser, using Playwright. It fills the form and stops; you click Save as Draft or Submit Deal yourself.
+dealbrew is a GitHub Copilot skill for GitHub services partners. It reads your deals from a CSV export, HubSpot, or Salesforce, picks out the ones that belong to GitHub, and fills the Services deal registration form in the GitHub partner portal (Unifyr, `https://portal.github.partners/`) in a browser, using Playwright. After you confirm the batch once, it submits each deal completely. It never saves drafts, so there is no second pass.
 
 ## What it does
 
@@ -67,7 +67,7 @@ For most partners, the easiest way to start is a CSV. It needs no credentials, d
    1. **Your milestone:** the stage or stages that mean a deal is ready to register.
    2. **Vendor is GitHub,** if your CRM tracks vendor.
    3. **A date range,** such as close dates in the last 30 days and the next 12 months.
-3. **Export it weekly and drop the file in the chat.** Overlap between weeks is safe: dealbrew keeps a local ledger of every deal you registered or saved as a draft and skips those, keyed on the record ID column. Always include the record ID.
+3. **Export it weekly and drop the file in the chat.** Overlap between weeks is safe: dealbrew keeps a local ledger of every deal it registered and skips those, keyed on the record ID column. Always include the record ID.
 
 dealbrew still runs its own milestone and GitHub checks on the file as a second pass.
 
@@ -78,7 +78,7 @@ dealbrew still runs its own milestone and GitHub checks on the file as a second 
 | id | Skipping deals already registered. Use the CRM record ID. |
 | deal_name, company, amount, close_date | Every deal (required) |
 | contact_first_name, contact_last_name, contact_email, contact_title | Every deal (the portal requires a customer contact) |
-| seats | Every deal (the portal asks how many seats the engagement influences) |
+| seats | Optional. Services deals do not need it; dealbrew fills the field only when you have a value |
 | partner_rep_email | Picking you as Partner Sales Rep; otherwise dealbrew asks |
 | domain | Account search, and new account requests |
 | stage, vendor | dealbrew's milestone and GitHub checks |
@@ -96,7 +96,7 @@ dealbrew still runs its own milestone and GitHub checks on the file as a second 
 ### HubSpot report recipe
 
 1. In Deals, create a saved view filtered on Deal stage (your milestone), your vendor property equal to GitHub, and a Close date range.
-2. Add columns: Record ID, Deal name, Amount, Close date, Deal stage, plus your vendor and seats properties.
+2. Add columns: Record ID, Deal name, Amount, Close date, Deal stage, plus your vendor property, and seats if you track them.
 3. Each week, open the view, click the view settings icon, and under Sharing choose **Export**, with the CSV format. See HubSpot, [Export your records](https://knowledge.hubspot.com/import-and-export/export-records).
 
 A deals export includes only the names and IDs of associated companies and contacts, not their email, title, or address. dealbrew flags each deal missing contact details in the preview, and you can supply them in the chat. If your HubSpot plan includes the [custom report builder](https://knowledge.hubspot.com/reports/create-reports-with-the-custom-report-builder), a report with Deals, Companies, and Contacts as data sources can carry those fields in one file instead. Rename the columns to the template names, or let dealbrew map them.
@@ -119,7 +119,7 @@ If the customer's account is already in GitHub's CRM, the portal's account searc
 
 - **You sign in.** dealbrew never asks for, types, or stores passwords, MFA codes, cookies, or session tokens. CRM tokens come only from environment variables.
 - **Dry run first.** Nothing is filled until you approve the preview of every form field.
-- **You click the final button.** The default `submit_mode` is `handoff`: dealbrew fills the form and stops, and you click Save as Draft or Submit Deal. A submitted deal goes straight to GitHub's live registration queue. Optional modes: `draft` and `submit` (dealbrew clicks after you confirm each deal) and `cancel` (fill, then Cancel; for demos and tests). A Request New Account submission also goes to GitHub and follows the same rule.
+- **One confirmation, then full submission.** The default `submit_mode` is `submit`. After the preview and the account table, dealbrew asks once: "Submit these N deals to GitHub?" On yes, it fills each form and clicks Submit Deal, plus the Request New Account Submit for deals that need a new account. A submitted deal goes straight to GitHub's live registration queue. dealbrew stops and asks if it sees any validation message, portal error, or form difference. It never saves drafts. Optional modes: `handoff` (dealbrew fills the form and you click Submit Deal) and `cancel` (fill, then Cancel; for demos and tests).
 - **CRM access only reads.** dealbrew never changes CRM records.
 - **Local files stay local.** Config, ledger, and run files live in `~/.dealbrew/`, never in a repository.
 
