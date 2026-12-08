@@ -154,7 +154,7 @@ If the customer's account is already in GitHub's CRM, the portal's account searc
 
 ## Safety
 
-- **You sign in.** dealbrew never asks for, types, or stores passwords, MFA codes, cookies, or session tokens. CRM keys never pass through the chat: the HubSpot key is read from your Keychain inside each command, and Salesforce queries run through the Salesforce CLI with the sign in you saved.
+- **You sign in.** dealbrew never asks for, types, or stores passwords, MFA codes, cookies, or session tokens. CRM keys never pass through the chat: the HubSpot key is read from your Keychain inside each command, and Salesforce queries run through the Salesforce CLI with the sign in you saved. Never paste a key, token, or password into the chat, because the chat history keeps it. If one gets pasted, revoke it and store a new one in Keychain (or sign in to Salesforce again).
 - **Dry run first.** Nothing is filled until you approve the preview of every form field.
 - **One confirmation, then full submission.** The default `submit_mode` is `submit`. After the preview and the account table, dealbrew asks once: "Submit these N deals to GitHub?" On yes, it fills each form and clicks Submit Deal, plus the Request New Account Submit for deals that need a new account. A submitted deal goes straight to GitHub's live registration queue. dealbrew stops and asks if it sees any validation message, portal error, or form difference. It never saves drafts. Optional modes: `handoff` (dealbrew fills the form and you click Submit Deal) and `cancel` (fill, then Cancel; for demos and tests).
 - **CRM access only reads.** dealbrew never changes CRM records.
